@@ -146,6 +146,7 @@ h1 .hl {
 .step-hint { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink3); text-transform: none; }
 
 .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.chips[hidden] { display: none; }
 @media (min-width: 360px) { .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .chip {
   position: relative; text-align: left; cursor: pointer; padding: 8px 9px 9px;
@@ -164,6 +165,53 @@ h1 .hl {
 .chip[aria-pressed="true"] .s { color: rgba(255, 253, 246, 0.62); }
 .chip[aria-pressed="true"] .idx { display: flex; }
 .chip[aria-pressed="true"] .n { padding-right: 16px; }
+
+/* search */
+.search { margin: 0 0 10px; }
+.search-field { position: relative; display: flex; align-items: center; }
+.search-ico { position: absolute; left: 11px; width: 15px; height: 15px; fill: none; stroke: var(--ink3); stroke-width: 1.9; stroke-linecap: round; pointer-events: none; }
+.search-input {
+  width: 100%; padding: 11px 40px 11px 34px; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.25;
+  -webkit-appearance: none; appearance: none;
+}
+.search-input::placeholder { color: var(--ink3); }
+.search-input:focus { outline: none; border-color: var(--ink2); background: var(--card); box-shadow: 0 0 0 3px rgba(242, 163, 60, 0.2); }
+.search-clear {
+  position: absolute; right: 5px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: transparent;
+  color: var(--ink3); font-size: 19px; line-height: 1; cursor: pointer;
+}
+.search-clear:hover { color: var(--ink); background: var(--line); }
+.search-clear[hidden] { display: none; }
+.search-list {
+  list-style: none; margin: 7px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); box-shadow: 0 18px 34px -26px rgba(23, 18, 13, 0.6);
+  max-height: 270px; overflow-y: auto;
+}
+.search-list[hidden] { display: none; }
+.search-opt {
+  display: flex; align-items: baseline; gap: 7px; min-height: 40px; padding: 9px 9px;
+  border-radius: 8px; cursor: pointer;
+}
+.search-opt .n { font-size: 13.5px; font-weight: 600; }
+.search-opt .s { margin-left: auto; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+.search-opt .tag { font-family: var(--mono); font-size: 8px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 5px; }
+.search-opt[aria-selected="true"] .s { color: var(--chilli); }
+.search-opt.on { background: var(--ink); color: var(--card); }
+.search-opt.on .s, .search-opt.on .tag { color: rgba(255, 253, 246, 0.66); border-color: rgba(255, 253, 246, 0.3); }
+.search-note { margin: 7px 0 0; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--ink3); }
+.empty { margin: 8px 0 0; padding: 11px 12px; border: 1px dashed var(--line); border-radius: 11px; background: var(--paper); }
+.empty[hidden] { display: none; }
+.empty p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink2); }
+.empty p b { color: var(--ink); }
+.empty .sugg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.empty .sugg button {
+  min-height: 34px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--ink); font-family: var(--sans); font-size: 12px; cursor: pointer;
+}
+.empty .sugg button:hover { border-color: var(--ink3); }
+.coverage-note { margin: 5px 0 0; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: var(--ink3); }
 
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 @media (min-width: 400px) { .modes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -443,14 +491,14 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
         <h1>Go far.<br><span class="hl">Spend less.</span></h1>
         <p class="lede">Pick where you want to go, how you are getting there and how many of you there are. Chalo works out the days, the food worth eating, and the whole bill, before you book anything.</p>
         <ul class="hero-facts">
-          <li>12 places</li>
+          <li><span id="placeCount">52</span> places</li>
           <li>4 ways to travel</li>
           <li>Prices in ₹</li>
           <li>No sign up</li>
         </ul>
         <span class="stamp">Budget first · India · 2026</span>
         <ol class="how">
-          <li><span class="n">01</span><div><b>Pick the places</b><p>Twelve cities worth the trip, from Hampi to Darjeeling.</p></div></li>
+          <li><span class="n">01</span><div><b>Pick the places</b><p>Over fifty, from Hampi to Port Blair. Search for any of them.</p></div></li>
           <li><span class="n">02</span><div><b>Price the travel</b><p>Bus, train, flight or car, both ways, split across the group.</p></div></li>
           <li><span class="n">03</span><div><b>Read the bill</b><p>Days, food and a 7% buffer, before you book anything.</p></div></li>
         </ol>
@@ -464,6 +512,18 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
 
         <div class="step">
           <p class="step-label"><span><b>01</b> &nbsp;Places</span><span class="step-hint">pick up to 3</span></p>
+          <div class="search">
+            <label class="search-field">
+              <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <input id="placeSearch" class="search-input" type="text" inputmode="search" enterkeyhint="search"
+                placeholder="Search a place, a state or a spelling" autocomplete="off" autocapitalize="off" spellcheck="false"
+                role="combobox" aria-expanded="false" aria-controls="searchList" aria-autocomplete="list" aria-label="Search places">
+              <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>×</button>
+            </label>
+            <ul class="search-list" id="searchList" role="listbox" aria-label="Place suggestions" hidden></ul>
+            <div class="empty" id="searchEmpty" hidden></div>
+            <p class="search-note" id="searchNote" aria-live="polite"></p>
+          </div>
           <div class="chips" id="chips" role="group" aria-label="Destinations"></div>
         </div>
 
@@ -530,6 +590,7 @@ const DESTINATIONS = [
     id: "hampi", name: "Hampi", state: "Karnataka", code: "HMP",
     lat: 15.335, lon: 76.46, tier: 1, air: false, airNote: "Hubli, 160 km",
     blurb: "Boulder fields, ruined empires, and the cheapest sunsets in India.",
+    aka: ["hampe", "vijayanagara", "ruins", "boulders"],
     slow: { n: "Hippie Island slow afternoon", note: "Hammocks, banana pancakes, nothing else." },
     places: [
       { n: "Virupaksha Temple", a: "Hampi Bazaar", note: "Still a working temple. The elephant walks to the river at 8am.", cost: 0, t: 0 },
@@ -558,6 +619,7 @@ const DESTINATIONS = [
     id: "goa", name: "Goa", state: "Goa", code: "GOA",
     lat: 15.491, lon: 73.827, tier: 2,
     blurb: "Portuguese lanes, fish curry rice, and beaches that start where the road ends.",
+    aka: ["panjim", "panaji", "anjuna", "palolem", "north goa", "south goa", "beach"],
     slow: { n: "Beach time", note: "Pick a shack, stay until the light goes." },
     places: [
       { n: "Fontainhas", a: "Panaji", note: "Mustard and blue Latin quarter. Walk it before 8am.", cost: 0, t: 0 },
@@ -586,6 +648,7 @@ const DESTINATIONS = [
     id: "udaipur", name: "Udaipur", state: "Rajasthan", code: "UDR",
     lat: 24.585, lon: 73.712, tier: 2,
     blurb: "A lake city built for walking slowly and eating ghee-heavy food.",
+    aka: ["lake city", "mewar", "city of lakes", "rajasthan lake"],
     slow: { n: "Rooftop chai", note: "Any rooftop facing the lake. Cheapest hour of the day." },
     places: [
       { n: "City Palace", a: "Lake Pichola", note: "Lakeside palace, two hours, go at opening.", cost: 400, t: 0 },
@@ -614,6 +677,7 @@ const DESTINATIONS = [
     id: "jaipur", name: "Jaipur", state: "Rajasthan", code: "JAI",
     lat: 26.912, lon: 75.787, tier: 2,
     blurb: "Pink walls, forts on ridges, and a bazaar for everything.",
+    aka: ["pink city", "amber", "amer", "rajasthan capital"],
     slow: { n: "Bazaar wander", note: "Johari and Bapu Bazaar, with no shopping list." },
     places: [
       { n: "Amber Fort", a: "Amer", note: "Hill fort with the Sheesh Mahal. Bus 5 from the old city.", cost: 200, t: 0 },
@@ -642,6 +706,7 @@ const DESTINATIONS = [
     id: "varanasi", name: "Varanasi", state: "Uttar Pradesh", code: "VNS",
     lat: 25.317, lon: 82.973, tier: 1,
     blurb: "Ghats, aarti, and the cheapest good food in the country.",
+    aka: ["banaras", "benares", "kashi", "banares", "ganga ghat"],
     slow: { n: "Ghat sit", note: "Pick a step, watch the river, drink chai." },
     places: [
       { n: "Dashashwamedh Ghat aarti", a: "Main ghat", note: "Starts around 6:45pm. Arrive early for the steps.", cost: 0, t: 2 },
@@ -670,6 +735,7 @@ const DESTINATIONS = [
     id: "rishikesh", name: "Rishikesh", state: "Uttarakhand", code: "RSH",
     lat: 30.087, lon: 78.267, tier: 2,
     blurb: "River, bridges, and a town that is vegetarian by law.",
+    aka: ["yoga", "ganga", "uttarakhand river", "rafting"],
     slow: { n: "Cafe by the Ganga", note: "Tapovan has a dozen. All similar, all slow." },
     places: [
       { n: "Triveni Ghat aarti", a: "Rishikesh town", note: "Evening aarti on the Ganga.", cost: 0, t: 2 },
@@ -698,6 +764,7 @@ const DESTINATIONS = [
     id: "kochi", name: "Fort Kochi", state: "Kerala", code: "COK",
     lat: 9.965, lon: 76.242, tier: 2,
     blurb: "Fishing nets, spice lanes, and the best fish curry in the south.",
+    aka: ["cochin", "fort kochi", "ernakulam", "kerala port"],
     slow: { n: "Spice lane wander", note: "Mattancherry lanes, buy nothing." },
     places: [
       { n: "Chinese fishing nets", a: "Harbour mouth", note: "Cantilevered nets, best at sunset.", cost: 0, t: 2 },
@@ -726,6 +793,7 @@ const DESTINATIONS = [
     id: "puducherry", name: "Puducherry", state: "Puducherry", code: "PNY",
     lat: 11.941, lon: 79.808, tier: 2, air: false, airNote: "Chennai, 150 km",
     blurb: "French quarter, Tamil coast, and a promenade with no cars after six.",
+    aka: ["pondicherry", "pondy", "auroville", "french quarter"],
     slow: { n: "Cycle White Town", note: "Rent a cycle, ride to the sea." },
     places: [
       { n: "Promenade Beach", a: "Goubert Avenue", note: "Cars banned after 6pm, everyone walks.", cost: 0, t: 2 },
@@ -754,6 +822,7 @@ const DESTINATIONS = [
     id: "mysuru", name: "Mysuru", state: "Karnataka", code: "MYS",
     lat: 12.295, lon: 76.639, tier: 1, air: false, airNote: "Bengaluru, 145 km",
     blurb: "The easiest weekend from Bengaluru: palace, market, dosa.",
+    aka: ["mysore", "mysur", "palace city"],
     slow: { n: "Market browse", note: "Devaraja Market, flowers and fruit." },
     places: [
       { n: "Mysore Palace", a: "City centre", note: "Sunday nights the whole facade is lit.", cost: 100, t: 0 },
@@ -782,6 +851,7 @@ const DESTINATIONS = [
     id: "gokarna", name: "Gokarna", state: "Karnataka", code: "GOK",
     lat: 14.549, lon: 74.318, tier: 1, air: false, airNote: "Dabolim, 145 km",
     blurb: "Five beaches in a row, no roads between four of them.",
+    aka: ["om beach", "kudle", "karnataka coast"],
     slow: { n: "Shack lunch", note: "Kudle, fish or veg, sit it out." },
     places: [
       { n: "Mahabaleshwar Temple", a: "Town", note: "Ancient Shiva temple, shoes outside.", cost: 0, t: 0 },
@@ -808,8 +878,9 @@ const DESTINATIONS = [
   },
   {
     id: "munnar", name: "Munnar", state: "Kerala", code: "MNR",
-    lat: 10.089, lon: 77.06, tier: 2, air: false, airNote: "Kochi, 110 km",
+    lat: 10.089, lon: 77.06, tier: 2, air: false, airNote: "Kochi, 110 km", rail: false, railNote: "Aluva, 110 km",
     blurb: "Tea hills, cold mornings, and roads that fold into each other.",
+    aka: ["idukki", "tea hills", "kerala hills"],
     slow: { n: "Tea shop stop", note: "One cup, one view, an hour gone." },
     places: [
       { n: "Kolukkumalai sunrise", a: "Jeep from Munnar", note: "Highest tea estate in the world. Leave at 4am.", cost: 800, t: 0 },
@@ -837,6 +908,7 @@ const DESTINATIONS = [
     id: "darjeeling", name: "Darjeeling", state: "West Bengal", code: "DJR",
     lat: 27.041, lon: 88.266, tier: 2, air: false, airNote: "Bagdogra, 65 km",
     blurb: "Toy train, tea gardens, and Kanchenjunga at dawn.",
+    aka: ["darjiling", "tea garden", "toy train", "west bengal hills"],
     slow: { n: "Mall Road walk", note: "Chowrasta loop, no cars." },
     places: [
       { n: "Tiger Hill", a: "11km", note: "Sunrise over Kanchenjunga. Leave at 4am.", cost: 50, t: 0 },
@@ -860,7 +932,944 @@ const DESTINATIONS = [
       "Skip the full toy train if money is tight, the Batasia Loop is nearly the same view.",
       "The town is walkable. You do not need a taxi inside Darjeeling."
     ]
+  },
+  {
+    id: "jodhpur", name: "Jodhpur", state: "Rajasthan", code: "JDH",
+    lat: 26.238, lon: 73.024, tier: 2,
+    aka: ["blue city", "marwar"],
+    coverage: "thin",
+    blurb: "A fort on a cliff, a blue town under it, and the best street food in Rajasthan.",
+    slow: { n: "Blue lanes wander", note: "Narrow lanes below the fort, no map, no hurry." },
+    places: [
+      { n: "Mehrangarh Fort", a: "Above the old city", note: "Ramparts you can walk for an hour. Audio guide is worth it.", cost: 200, t: 0 },
+      { n: "Jaswant Thada", a: "Below the fort", note: "White marble cenotaphs, quiet lake view.", cost: 50, t: 1 },
+      { n: "Toorji ka Jhalra", a: "Old city", note: "Stepwell with a cafe on the rim.", cost: 0, t: 2 },
+      { n: "Clock Tower market", a: "Sardar Market", note: "Mirchi vada and makhaniya lassi at the gate.", cost: 0, t: 2 },
+      { n: "Rao Jodha desert park", a: "Next to the fort", note: "Rock and scrub walk with a guide.", cost: 100, t: 0 }
+    ],
+    foods: [
+      { n: "Mirchi vada", w: "Sardar Market stalls", price: 40, veg: true },
+      { n: "Makhaniya lassi", w: "Clock tower, Shri Mishrilal", price: 60, veg: true },
+      { n: "Dal baati churma", w: "Thali houses in the old city", price: 180, veg: true },
+      { n: "Pyaaz kachori", w: "Sweet shops on Nai Sarak", price: 30, veg: true }
+    ],
+    tips: [
+      "The fort ticket includes the museum. Keep the whole morning for it.",
+      "Sardar Market is cheapest just before closing."
+    ]
+  },
+  {
+    id: "jaisalmer", name: "Jaisalmer", state: "Rajasthan", code: "JSM",
+    lat: 26.916, lon: 70.908, tier: 2,
+    aka: ["golden city", "sonar quila"],
+    coverage: "thin",
+    blurb: "A living fort the colour of wheat, and a desert that starts at the edge of town.",
+    slow: { n: "Rooftop sunset", note: "Every haveli has one. Pick the cheapest." },
+    places: [
+      { n: "Jaisalmer Fort", a: "Town centre", note: "People still live inside. Go in the morning before the heat.", cost: 0, t: 0 },
+      { n: "Patwon ki Haveli", a: "Old city lanes", note: "Five merchant houses, carved sandstone balconies.", cost: 100, t: 0 },
+      { n: "Gadisar Lake", a: "South of the fort", note: "Boats, birds, and the old gate at sunset.", cost: 0, t: 2 },
+      { n: "Sam sand dunes", a: "40km west", note: "Camel ride and a night sky. Share a jeep to keep it cheap.", cost: 400, t: 2 },
+      { n: "Bada Bagh", a: "6km north", note: "Royal cenotaphs on a ridge, empty in the afternoon.", cost: 100, t: 1 }
+    ],
+    foods: [
+      { n: "Ker sangri", w: "Thali places in the fort", price: 160, veg: true },
+      { n: "Dal baati", w: "Family thali houses", price: 170, veg: true },
+      { n: "Kulfi", w: "Gadisar lake carts", price: 40, veg: true }
+    ],
+    tips: [
+      "Sleep in a haveli inside the fort for the cheapest rooms.",
+      "The desert camp packages are marked up. Book the jeep and stay separately."
+    ]
+  },
+  {
+    id: "pushkar", name: "Pushkar", state: "Rajasthan", code: "PSK",
+    lat: 26.489, lon: 74.551, tier: 1, air: false, airNote: "Jaipur, 145 km",
+    aka: ["pushkar lake", "brahma temple"],
+    coverage: "thin",
+    blurb: "A holy lake, a camel fair, and cafes that never close.",
+    places: [
+      { n: "Pushkar Lake ghats", a: "Town centre", note: "52 ghats. Walk them early, before the touts wake up.", cost: 0, t: 0 },
+      { n: "Brahma Temple", a: "Near the lake", note: "One of very few Brahma temples anywhere.", cost: 0, t: 0 },
+      { n: "Savitri Temple", a: "Hill above town", note: "Ropeway or a 20 minute climb. Whole lake below.", cost: 0, t: 2 },
+      { n: "Camel ride to the dunes", a: "Edge of town", note: "Hour long loop, agree the price first.", cost: 400, t: 2 }
+    ],
+    foods: [
+      { n: "Malpua", w: "Sweet stalls near the lake", price: 50, veg: true },
+      { n: "Dal baati thali", w: "Sadar Bazaar", price: 170, veg: true },
+      { n: "Israeli shakshuka", w: "Cafes off the main bazaar", price: 180, veg: true }
+    ],
+    tips: [
+      "Pushkar is vegetarian and alcohol free by law. No eggs in the old town either.",
+      "Photographing the ghats can cost money. Ask before you lift the camera."
+    ]
+  },
+  {
+    id: "agra", name: "Agra", state: "Uttar Pradesh", code: "AGR",
+    lat: 27.176, lon: 78.008, tier: 2,
+    aka: ["taj mahal", "taj"],
+    coverage: "thin",
+    blurb: "One building everyone knows, and two forts most people skip.",
+    places: [
+      { n: "Taj Mahal", a: "South bank of the Yamuna", note: "At sunrise, from the east gate. Tickets online skip the queue.", cost: 1100, t: 0 },
+      { n: "Agra Fort", a: "2km from the Taj", note: "Mughal red sandstone. The view of the Taj from Musamman Burj.", cost: 650, t: 1 },
+      { n: "Mehtab Bagh", a: "Across the river", note: "The postcard view of the Taj at sunset.", cost: 300, t: 2 },
+      { n: "Itmad-ud-Daulah", a: "North bank", note: "The baby Taj. Almost empty on weekdays.", cost: 310, t: 1 }
+    ],
+    foods: [
+      { n: "Petha", w: "Panchhi shops, Sadar Bazaar", price: 60, veg: true },
+      { n: "Bedai and jalebi", w: "Breakfast stalls, Kinari Bazaar", price: 60, veg: true },
+      { n: "Mughlai korma", w: "Sadar Bazaar restaurants", price: 250, veg: false }
+    ],
+    tips: [
+      "The Taj is closed on Fridays. Everything else is open.",
+      "Agra is a day trip from Delhi by train, but one night makes it calm."
+    ]
+  },
+  {
+    id: "lucknow", name: "Lucknow", state: "Uttar Pradesh", code: "LKO",
+    lat: 26.847, lon: 80.947, tier: 2,
+    aka: ["nawabs", "awadh"],
+    coverage: "thin",
+    blurb: "Kebabs, biryani and a whole city that eats better than it dresses.",
+    places: [
+      { n: "Bara Imambara", a: "Old city", note: "The labyrinth upstairs is the point. Guide optional.", cost: 50, t: 0 },
+      { n: "Rumi Darwaza", a: "Next door", note: "The 18 metre gate. Best at night with the lights on.", cost: 0, t: 2 },
+      { n: "Chota Imambara", a: "Husainabad", note: "Chandeliers and a clock tower next door.", cost: 50, t: 1 },
+      { n: "Hazratganj", a: "Centre", note: "Colonial arcades, bookshops, coffee.", cost: 0, t: 2 },
+      { n: "British Residency", a: "North of the centre", note: "Ruined 1857 compound, overgrown and quiet.", cost: 25, t: 1 }
+    ],
+    foods: [
+      { n: "Galouti kebab", w: "Tunday Kababi, Aminabad", price: 120, veg: false },
+      { n: "Lucknowi biryani", w: "Awadh restaurants", price: 220, veg: false },
+      { n: "Basket chaat", w: "Royal Cafe, Hazratganj", price: 90, veg: true },
+      { n: "Makhan malai", w: "Winter mornings only, Chowk", price: 60, veg: true }
+    ],
+    tips: [
+      "Aminabad in the evening is the whole food scene in one lane.",
+      "Tunday Kababi has three branches. The Aminabad one is the original."
+    ]
+  },
+  {
+    id: "amritsar", name: "Amritsar", state: "Punjab", code: "ASR",
+    lat: 31.634, lon: 74.872, tier: 1,
+    aka: ["golden temple", "harmandir sahib"],
+    coverage: "thin",
+    blurb: "The Golden Temple at 4am, and a langar that feeds a lakh people a day.",
+    slow: { n: "Langar shift", note: "Sit and roll rotis for twenty minutes. Anyone can." },
+    places: [
+      { n: "Golden Temple", a: "Old city", note: "Go twice: 4am for the palki, and after dark.", cost: 0, t: 0 },
+      { n: "Jallianwala Bagh", a: "400m from the temple", note: "The bullet-marked wall. Free, sobering.", cost: 0, t: 1 },
+      { n: "Wagah border", a: "30km west", note: "Beating retreat at 4:30pm. Share a taxi, leave by 2pm.", cost: 0, t: 2 },
+      { n: "Partition Museum", a: "Town Hall", note: "Small, well made, an hour.", cost: 150, t: 1 },
+      { n: "Hall Bazaar", a: "Between temple and station", note: "Phulkari, papad, jutti shops.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Langar at the temple", w: "Golden Temple", price: 0, veg: true },
+      { n: "Amritsari kulcha", w: "Kulcha Land, Ranjit Avenue", price: 90, veg: true },
+      { n: "Fish tikka", w: "Makhan Fish, Majitha Road", price: 250, veg: false },
+      { n: "Lassi", w: "Ahuja, near the temple", price: 70, veg: true }
+    ],
+    tips: [
+      "The temple runs free rooms for pilgrims. Book online ahead.",
+      "Shoes and bags go in the free counters. Keep cash light."
+    ]
+  },
+  {
+    id: "shimla", name: "Shimla", state: "Himachal Pradesh", code: "SML",
+    lat: 31.104, lon: 77.173, tier: 2, air: false, airNote: "Chandigarh, 115 km",
+    aka: ["simla", "mall road"],
+    coverage: "thin",
+    blurb: "Raj-era hills, a car-free Mall Road, and a toy train that takes all day.",
+    places: [
+      { n: "The Ridge and Mall Road", a: "Centre", note: "No cars. Walk the whole length in an evening.", cost: 0, t: 2 },
+      { n: "Jakhoo Temple", a: "Above the Ridge", note: "45 minute climb or the ropeway. Monkeys mean business.", cost: 0, t: 0 },
+      { n: "Kalka-Shimla toy train", a: "From Kalka", note: "Five hours of viaducts and tunnels. Book a window seat.", cost: 300, t: 0 },
+      { n: "Viceregal Lodge", a: "Observatory Hill", note: "Where the Partition was decided. Guided tours only.", cost: 100, t: 1 },
+      { n: "Kufri", a: "16km", note: "Day trip for the pony rides and the view. Ski in January.", cost: 0, t: 0 }
+    ],
+    foods: [
+      { n: "Chana madra", w: "Himachali dhabas", price: 150, veg: true },
+      { n: "Siddu", w: "Bakeries on the Mall", price: 70, veg: true },
+      { n: "Trout", w: "Restaurants off the Ridge", price: 350, veg: false }
+    ],
+    tips: [
+      "The toy train sells out. Book on IRCTC a week ahead.",
+      "Mall Road hotels cost double. Stay two lanes below it."
+    ]
+  },
+  {
+    id: "manali", name: "Manali", state: "Himachal Pradesh", code: "MNL",
+    lat: 32.240, lon: 77.188, tier: 2, air: false, airNote: "Bhuntar, 50 km", rail: false, railNote: "Joginder Nagar, 160 km",
+    aka: ["old manali", "solang", "kullu"],
+    coverage: "thin",
+    blurb: "Cold air, deodar forest, and a valley that keeps going past the town.",
+    places: [
+      { n: "Old Manali", a: "Across the bridge", note: "Cafes, orchards, cheaper rooms than the town.", cost: 0, t: 2 },
+      { n: "Hadimba Temple", a: "Old Manali", note: "Wooden pagoda in a cedar grove.", cost: 0, t: 0 },
+      { n: "Solang Valley", a: "14km", note: "Paragliding and snow in winter. Bus up, walk down.", cost: 0, t: 0 },
+      { n: "Jogini Falls", a: "Walk from Vashisht", note: "An hour up through the village.", cost: 0, t: 1 },
+      { n: "Vashisht hot springs", a: "3km", note: "Free baths, separate blocks.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Siddu with ghee", w: "Old Manali bakeries", price: 80, veg: true },
+      { n: "Trout tawa fry", w: "Riverside kitchens", price: 400, veg: false },
+      { n: "Apple pie", w: "Old Manali cafes", price: 120, veg: true }
+    ],
+    tips: [
+      "Buses from Delhi run overnight and save a hotel night.",
+      "Everything in the valley is a shared taxi away. Fix the fare first."
+    ]
+  },
+  {
+    id: "dharamshala", name: "Dharamshala", state: "Himachal Pradesh", code: "DHS",
+    lat: 32.219, lon: 76.323, tier: 2,
+    aka: ["mcleod ganj", "mc leod ganj", "dharamsala", "dalai lama", "tibet"],
+    coverage: "thin",
+    blurb: "Tibet in exile: monasteries, momos and a mountain wall behind it.",
+    slow: { n: "Monastery afternoon", note: "Sit in on a debate session at Namgyal." },
+    places: [
+      { n: "Tsuglagkhang complex", a: "McLeod Ganj", note: "The Dalai Lama's temple. Check if he is in town.", cost: 0, t: 0 },
+      { n: "Bhagsu waterfall", a: "2km walk", note: "Cafe strip at the top, cold pool below.", cost: 0, t: 1 },
+      { n: "Triund trek", a: "9km up", note: "Day hike or camp. The Dhauladhar wall the whole way.", cost: 0, t: 0 },
+      { n: "Norbulingka Institute", a: "Sidhbari", note: "Tibetan craft workshops and gardens.", cost: 100, t: 1 },
+      { n: "Namgyal Monastery", a: "McLeod Ganj", note: "Morning prayers around 6am, anyone can sit.", cost: 0, t: 0 }
+    ],
+    foods: [
+      { n: "Momo", w: "Tibetan kitchens, Bhagsu road", price: 90, veg: true },
+      { n: "Thukpa", w: "McLeod Ganj cafes", price: 120, veg: true },
+      { n: "Butter tea", w: "Monastery cafes", price: 40, veg: true }
+    ],
+    tips: [
+      "McLeod Ganj is the upper town. Buses stop in lower Dharamshala.",
+      "Triund has no shops past the halfway tea stall. Carry water."
+    ]
+  },
+  {
+    id: "leh", name: "Leh", state: "Ladakh", code: "LEH",
+    lat: 34.152, lon: 77.577, tier: 2, rail: false, railNote: "Jammu, 700 km",
+    aka: ["ladakh", "leh ladakh", "nubra", "pangong"],
+    coverage: "thin",
+    blurb: "High desert, thin air, and monasteries on rocks above empty valleys.",
+    places: [
+      { n: "Leh Palace", a: "Above the old town", note: "Nine storeys of ruin and a view over everything.", cost: 50, t: 0 },
+      { n: "Thiksey Monastery", a: "19km", note: "Morning prayers at 6am, the big Buddha below.", cost: 50, t: 0 },
+      { n: "Pangong Lake", a: "220km, overnight", note: "Two days with a shared taxi. Permits needed.", cost: 500, t: 0 },
+      { n: "Nubra Valley", a: "120km over Khardung La", note: "Sand dunes at Hunder, double humped camels.", cost: 500, t: 0 },
+      { n: "Shanti Stupa", a: "Leh", note: "Sunset over the town and the Zanskar range.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Thukpa", w: "Tibetan kitchens in the old town", price: 150, veg: true },
+      { n: "Momo", w: "Changspa road cafes", price: 120, veg: true },
+      { n: "Butter tea", w: "Anywhere", price: 40, veg: true }
+    ],
+    tips: [
+      "Give yourself two days at Leh to acclimatise before any high pass.",
+      "Inner line permits for Pangong and Nubra are done online now, one day ahead."
+    ]
   }
+,
+  {
+    id: "srinagar", name: "Srinagar", state: "Jammu and Kashmir", code: "SXR",
+    lat: 34.084, lon: 74.797, tier: 2,
+    aka: ["kashmir", "dal lake", "houseboat", "gulmarg"],
+    coverage: "thin",
+    blurb: "A lake with houseboats on it, chinar trees, and Mughal gardens.",
+    places: [
+      { n: "Dal Lake shikara", a: "Ghat 9 or Nehru Park", note: "One hour at sunrise is the price worth paying.", cost: 600, t: 0 },
+      { n: "Mughal gardens", a: "Nishat and Shalimar", note: "One ticket each. Chinar leaves in October.", cost: 24, t: 1 },
+      { n: "Old city and Jamia Masjid", a: "Downtown", note: "Wooden mosque, 378 pillars, no nails.", cost: 0, t: 0 },
+      { n: "Gulmarg", a: "50km", note: "Gondola to phase two if the weather is clear.", cost: 800, t: 0 },
+      { n: "Hazratbal", a: "Lake shore", note: "White marble shrine facing the water.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Wazwan, a full trami", w: "Wazwan kitchens, share one between four", price: 900, veg: false },
+      { n: "Kashmiri kahwa", w: "Anywhere, morning", price: 60, veg: true },
+      { n: "Harissa", w: "Old city, winter mornings", price: 120, veg: false },
+      { n: "Girda with butter", w: "Bakeries in the old city", price: 40, veg: true }
+    ],
+    tips: [
+      "Houseboats are priced per boat, not per person. Bargain, then check the bathroom.",
+      "Check the advisory before you book. Some months are quiet for a reason."
+    ]
+  },
+  {
+    id: "haridwar", name: "Haridwar", state: "Uttarakhand", code: "HRD",
+    lat: 29.945, lon: 78.164, tier: 1, air: false, airNote: "Dehradun, 40 km",
+    aka: ["har ki pauri", "ganga aarti", "haridvara"],
+    coverage: "thin",
+    blurb: "The Ganga comes out of the hills here, and the evening aarti is the whole town.",
+    places: [
+      { n: "Har ki Pauri", a: "Ghat on the Ganga", note: "Aarti at sunset, 6pm winter and 7pm summer. Get there early.", cost: 0, t: 2 },
+      { n: "Mansa Devi", a: "Hill above town", note: "Ropeway up, walk down.", cost: 200, t: 0 },
+      { n: "Chandi Devi", a: "Neel Parvat", note: "Second ropeway, longer queue on weekends.", cost: 200, t: 1 },
+      { n: "Rajaji tiger reserve", a: "Edge of town", note: "Morning jeep safari, book a day ahead.", cost: 1500, t: 0 }
+    ],
+    foods: [
+      { n: "Chotiwala thali", w: "Near Har ki Pauri", price: 150, veg: true },
+      { n: "Kachori sabzi", w: "Morning stalls, Upper Road", price: 50, veg: true },
+      { n: "Rabri", w: "Sweet shops on Jwalapur road", price: 60, veg: true }
+    ],
+    tips: [
+      "Haridwar is vegetarian and dry, like Rishikesh.",
+      "Combine with Rishikesh, 45 minutes away, on one trip."
+    ]
+  },
+  {
+    id: "nainital", name: "Nainital", state: "Uttarakhand", code: "NTL",
+    lat: 29.391, lon: 79.454, tier: 2, air: false, airNote: "Pantnagar, 70 km",
+    aka: ["naini lake", "kumaon"],
+    coverage: "thin",
+    blurb: "A lake in a bowl of hills, boats in the morning and candles on the water at night.",
+    places: [
+      { n: "Naini Lake", a: "Town centre", note: "Row yourself across for half the price of the motor boat.", cost: 200, t: 0 },
+      { n: "Snow View Point", a: "Ropeway from the Mall", note: "Himalayan panorama on a clear morning.", cost: 250, t: 0 },
+      { n: "Naina Devi Temple", a: "North end of the lake", note: "Small, busy, right on the water.", cost: 0, t: 1 },
+      { n: "Tiffin Top", a: "4km pony track", note: "Walk it, skip the pony. View over the whole lake.", cost: 0, t: 1 },
+      { n: "Mall Road", a: "Lake edge", note: "Evening walk, momos, candles.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Bhatt ki churkani", w: "Kumaoni restaurants", price: 180, veg: true },
+      { n: "Aloo ke gutke", w: "Mall Road stalls", price: 80, veg: true },
+      { n: "Bal mithai", w: "Sweet shops", price: 60, veg: true }
+    ],
+    tips: [
+      "The lake is 2km around. Everything worth doing is on that loop.",
+      "Weekend hotel prices triple. Midweek is a different town."
+    ]
+  },
+  {
+    id: "kolkata", name: "Kolkata", state: "West Bengal", code: "CCU",
+    lat: 22.573, lon: 88.364, tier: 2,
+    aka: ["calcutta", "bengal", "durga puja"],
+    coverage: "thin",
+    blurb: "Trams, coffee houses, and the cheapest big-city food in India.",
+    slow: { n: "Coffee House hour", note: "College Street, cold coffee, no hurry.", note: "Sit with a cold coffee and argue about nothing." },
+    places: [
+      { n: "Victoria Memorial", a: "Maidan", note: "Museum inside, gardens outside. Closed Mondays.", cost: 500, t: 0 },
+      { n: "Howrah Bridge and flower market", a: "Howrah side", note: "Mullick Ghat at 5am is the real sight.", cost: 0, t: 0 },
+      { n: "College Street", a: "North of the centre", note: "Book stalls, Coffee House, Indian Coffee House queues.", cost: 0, t: 1 },
+      { n: "Kumartuli", a: "North Kolkata", note: "Where the Durga idols are made. Best in September.", cost: 0, t: 1 },
+      { n: "Dakshineswar and Belur Math", a: "North, on the river", note: "Ferry across, both in one morning.", cost: 0, t: 0 },
+      { n: "Park Street", a: "Centre", note: "Colonial restaurants and the old bars.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Kathi roll", w: "Nizam's, New Market", price: 90, veg: false },
+      { n: "Kosha mangsho", w: "Bhojohori Manna", price: 280, veg: false },
+      { n: "Puchka", w: "Street carts, anywhere", price: 30, veg: true },
+      { n: "Mishti doi", w: "Sweet shops, Bikram Chandra", price: 40, veg: true },
+      { n: "Fish thali", w: "Bijoli Grill or a para hotel", price: 300, veg: false }
+    ],
+    tips: [
+      "Metro is one line of the city and costs almost nothing.",
+      "Taxi drivers will not use the meter. Use the app cabs."
+    ]
+  },
+  {
+    id: "gangtok", name: "Gangtok", state: "Sikkim", code: "GTK",
+    lat: 27.339, lon: 88.606, tier: 2, air: false, airNote: "Bagdogra, 125 km", rail: false, railNote: "New Jalpaiguri, 125 km",
+    aka: ["sikkim", "mg marg", "tsomgo"],
+    coverage: "thin",
+    blurb: "A hill town with clean streets, monastery views and a lake above the clouds.",
+    places: [
+      { n: "MG Marg", a: "Centre", note: "Paved, car free, no plastic. Evening walk.", cost: 0, t: 2 },
+      { n: "Rumtek Monastery", a: "24km", note: "The big Karma Kagyu seat. Shared taxi from the taxi stand.", cost: 20, t: 0 },
+      { n: "Tsomgo Lake", a: "40km, permits", note: "3,780m. Go early, it clouds over by noon.", cost: 100, t: 0 },
+      { n: "Nathu La", a: "56km", note: "Indo-China border pass. Extra permit, Indians only.", cost: 200, t: 0 },
+      { n: "Ropeway", a: "Deorali", note: "Fifteen minutes over the whole valley.", cost: 120, t: 1 }
+    ],
+    foods: [
+      { n: "Momo", w: "MG Marg stalls", price: 90, veg: true },
+      { n: "Gundruk soup", w: "Sikkimese kitchens", price: 120, veg: true },
+      { n: "Phagshapa", w: "Local restaurants", price: 250, veg: false }
+    ],
+    tips: [
+      "Tsomgo and Nathu La need a permit and a registered taxi. Your hotel arranges both.",
+      "Alcohol is cheap here. Sikkim taxes it low."
+    ]
+  },
+  {
+    id: "shillong", name: "Shillong", state: "Meghalaya", code: "SHL",
+    lat: 25.578, lon: 91.893, tier: 2, rail: false, railNote: "Guwahati, 100 km",
+    aka: ["scotland of the east", "meghalaya", "cherrapunji", "sohra", "mawlynnong"],
+    coverage: "thin",
+    blurb: "Pine hills, live music, and waterfalls an hour out of town.",
+    places: [
+      { n: "Umiam Lake", a: "15km on the Guwahati road", note: "Stop on the way in. Kayaks and viewpoints.", cost: 0, t: 1 },
+      { n: "Elephant Falls", a: "12km", note: "Three tiers of steps down. Slippery after rain.", cost: 20, t: 0 },
+      { n: "Laitlum Canyons", a: "25km", note: "Grass plateau over a canyon. Windy and empty.", cost: 0, t: 0 },
+      { n: "Cherrapunji and Nohkalikai", a: "54km", note: "Day trip. The fourth highest waterfall drop in the world.", cost: 30, t: 0 },
+      { n: "Police Bazaar", a: "Centre", note: "The one busy square. Momos and music shops.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Jadoh", w: "Khasi kitchens, Police Bazaar", price: 120, veg: false },
+      { n: "Dohneiiong", w: "Local restaurants", price: 200, veg: false },
+      { n: "Pork momo", w: "Street stalls", price: 100, veg: false },
+      { n: "Sohra salad", w: "Market stalls", price: 60, veg: true }
+    ],
+    tips: [
+      "Cherrapunji gets the most rain on earth. Carry a shell, not an umbrella.",
+      "Shared sumos from Police Bazaar are the cheap way to every viewpoint."
+    ]
+  },
+  {
+    id: "puri", name: "Puri", state: "Odisha", code: "PUR",
+    lat: 19.813, lon: 85.831, tier: 1, air: false, airNote: "Bhubaneswar, 60 km",
+    aka: ["jagannath", "konark", "odisha", "rath yatra"],
+    coverage: "thin",
+    blurb: "Beach town, Jagannath temple, and the Black Pagoda an hour up the coast.",
+    places: [
+      { n: "Jagannath Temple", a: "Town centre", note: "Non-Hindus cannot enter. The roof view from Raghunandan library instead.", cost: 0, t: 0 },
+      { n: "Puri beach", a: "East end of town", note: "Wide, warm, and the sunrise side.", cost: 0, t: 0 },
+      { n: "Konark Sun Temple", a: "35km", note: "Stone chariot wheels. Best in early light.", cost: 40, t: 0 },
+      { n: "Chandrabhaga beach", a: "3km past Konark", note: "Quieter than Puri. Combine with the temple.", cost: 0, t: 1 },
+      { n: "Raghurajpur craft village", a: "12km", note: "Pattachitra painters, every house a studio.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Mahaprasad", w: "Anand Bazaar inside the temple", price: 60, veg: true },
+      { n: "Dalma", w: "Odia thali houses", price: 100, veg: true },
+      { n: "Chhena poda", w: "Sweet shops", price: 50, veg: true },
+      { n: "Fish besara", w: "Beach road restaurants", price: 220, veg: false }
+    ],
+    tips: [
+      "Rath Yatra in June or July fills the town completely. Book beds weeks ahead.",
+      "Konark and Puri sit on one bus line. Do both in a day."
+    ]
+  },
+  {
+    id: "kaziranga", name: "Kaziranga", state: "Assam", code: "KZR",
+    lat: 26.577, lon: 93.171, tier: 2, air: false, airNote: "Jorhat, 90 km", rail: false, railNote: "Furkating, 75 km",
+    aka: ["assam", "rhino", "one horned rhino"],
+    coverage: "thin",
+    blurb: "Tall elephant grass, and two thirds of the world's one-horned rhinos in it.",
+    places: [
+      { n: "Central range jeep safari", a: "Kohora gate", note: "Book the 7:30am slot. Rhinos guaranteed, tigers not.", cost: 2000, t: 0 },
+      { n: "Western range safari", a: "Bagori gate", note: "Better for elephants and swamp deer.", cost: 2000, t: 0 },
+      { n: "Elephant back safari", a: "Central range", note: "5am, one hour, expensive. Book a day ahead.", cost: 1800, t: 0 },
+      { n: "Tea garden walk", a: "Anywhere around Kohora", note: "Ask at the estate gate. Often free.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Assam thali", w: "Kohora roadside dhabas", price: 150, veg: true },
+      { n: "Fish tenga", w: "Local kitchens", price: 220, veg: false },
+      { n: "Assam tea", w: "Any tea garden stall", price: 20, veg: true }
+    ],
+    tips: [
+      "Safari permits are limited per slot and sell out. Book online or through your hotel.",
+      "The park closes for the monsoon, roughly May to October."
+    ]
+  },
+  {
+    id: "bodhgaya", name: "Bodh Gaya", state: "Bihar", code: "BGY",
+    lat: 24.696, lon: 84.991, tier: 1,
+    aka: ["bodhgaya", "mahabodhi", "buddha", "gaya"],
+    coverage: "thin",
+    blurb: "The tree the Buddha sat under, and monasteries from half of Asia around it.",
+    places: [
+      { n: "Mahabodhi Temple", a: "Centre", note: "The Bodhi tree and the diamond throne. Free, phones off.", cost: 0, t: 0 },
+      { n: "Monastery circuit", a: "Walkable ring", note: "Thai, Bhutanese, Japanese, Tibetan. All free.", cost: 0, t: 1 },
+      { n: "Great Buddha statue", a: "1km", note: "25m tall, in a garden.", cost: 20, t: 1 },
+      { n: "Vipassana session", a: "Mahabodhi grounds", note: "Ten day courses exist, but an evening sit is open to anyone.", cost: 0, t: 2 },
+      { n: "Dungeshwari caves", a: "12km", note: "Where he starved before the tree. Rough road.", cost: 0, t: 0 }
+    ],
+    foods: [
+      { n: "Tibetan thukpa", w: "Tibetan monastery kitchens", price: 120, veg: true },
+      { n: "Litti chokha", w: "Bihar stalls near the temple", price: 60, veg: true },
+      { n: "Simple thali", w: "Guest house kitchens", price: 100, veg: true }
+    ],
+    tips: [
+      "Most monasteries take guests for very little. A good way to stay a week.",
+      "Gaya town has the railway station. Auto to Bodh Gaya is 30 minutes."
+    ]
+  },
+  {
+    id: "khajuraho", name: "Khajuraho", state: "Madhya Pradesh", code: "HJR",
+    lat: 24.852, lon: 79.922, tier: 1,
+    aka: ["chandela", "temple sculptures", "madhya pradesh"],
+    coverage: "thin",
+    blurb: "A thousand years of stone carving in one walled meadow.",
+    places: [
+      { n: "Western group of temples", a: "Main enclosure", note: "Kandariya Mahadev is the one. Two hours minimum.", cost: 40, t: 0 },
+      { n: "Light and sound show", a: "Western group", note: "English show at 7:30pm in season.", cost: 250, t: 2 },
+      { n: "Eastern group", a: "Near the village", note: "Jain temples, almost nobody there.", cost: 0, t: 1 },
+      { n: "Raneh Falls", a: "20km", note: "Canyon of pink and grey rock. Dry by April.", cost: 200, t: 0 }
+    ],
+    foods: [
+      { n: "Dal bafla", w: "MP thali houses", price: 160, veg: true },
+      { n: "Poha jalebi", w: "Morning stalls in the village", price: 50, veg: true }
+    ],
+    tips: [
+      "The village is tiny. Everything is a walk or a cycle ride.",
+      "Khajuraho airport has very few flights. The train from Jhansi is reliable."
+    ]
+  }
+,
+  {
+    id: "mumbai", name: "Mumbai", state: "Maharashtra", code: "BOM",
+    lat: 19.076, lon: 72.877, tier: 3,
+    aka: ["bombay", "maximum city", "bandra", "colaba"],
+    coverage: "thin",
+    blurb: "Sea on three sides, local trains, and food from every corner of the country.",
+    slow: { n: "Marine Drive sit", note: "Get a bhutta and watch the queue of cars at dusk." },
+    places: [
+      { n: "Gateway of India and Colaba", a: "South Mumbai", note: "Walk the causeway, then the back lanes for the buildings.", cost: 0, t: 0 },
+      { n: "Elephanta Caves", a: "Ferry from Gateway", note: "Hour each way. Closed Mondays.", cost: 600, t: 0 },
+      { n: "Marine Drive", a: "South", note: "Sunset to lights on. Free, and the whole city is there.", cost: 0, t: 2 },
+      { n: "Dharavi walk", a: "Mahim", note: "Reality tours run by residents, money stays local.", cost: 1000, t: 1 },
+      { n: "Bandra and Bandstand", a: "North", note: "Cafe strip, sea wall, the fort at Land's End.", cost: 0, t: 2 },
+      { n: "Siddhivinayak and Dadar flower market", a: "Dadar", note: "Market at 4am is a different planet.", cost: 0, t: 0 }
+    ],
+    foods: [
+      { n: "Vada pav", w: "Any street corner, Ashok at Dadar", price: 25, veg: true },
+      { n: "Bombay sandwich", w: "Churchgate stalls", price: 60, veg: true },
+      { n: "Biryani", w: "Bademiya, Colaba", price: 300, veg: false },
+      { n: "Pav bhaji", w: "Sardar, Tardeo", price: 140, veg: true },
+      { n: "Filter coffee and toast", w: "Irani cafes, Kyani", price: 90, veg: true }
+    ],
+    tips: [
+      "Local trains are the cheapest and fastest way across. Avoid 8 to 11am and 5 to 8pm.",
+      "Mumbai hotels cost double what the rest of the country does. Look at hostels in Colaba."
+    ]
+  },
+  {
+    id: "aurangabad", name: "Ajanta and Ellora", state: "Maharashtra", code: "AUR",
+    lat: 19.876, lon: 75.343, tier: 1,
+    aka: ["ellora", "ajanta", "aurangabad", "caves"],
+    coverage: "thin",
+    blurb: "Caves cut into basalt by hand over eight hundred years, in the middle of nowhere.",
+    places: [
+      { n: "Ellora caves", a: "30km from Aurangabad", note: "34 caves, three faiths. Cave 16 is the whole reason to come.", cost: 40, t: 0 },
+      { n: "Ajanta caves", a: "105km", note: "Buddhist paintings. Closed Mondays. Leave at 7am.", cost: 40, t: 0 },
+      { n: "Bibi ka Maqbara", a: "Aurangabad", note: "The poor man's Taj. Quiet, cheap, no queue.", cost: 25, t: 1 },
+      { n: "Daulatabad fort", a: "On the Ellora road", note: "Spiral climb through pitch dark passages.", cost: 25, t: 1 }
+    ],
+    foods: [
+      { n: "Naan qalia", w: "Old city, Aurangabad", price: 200, veg: false },
+      { n: "Thalipeeth", w: "Marathi thali houses", price: 80, veg: true },
+      { n: "Misal pav", w: "Breakfast joints", price: 70, veg: true }
+    ],
+    tips: [
+      "Ajanta and Ellora are on different days, not the same one.",
+      "Carry a torch for Ellora. Phone lights are not enough."
+    ]
+  },
+  {
+    id: "mahabaleshwar", name: "Mahabaleshwar", state: "Maharashtra", code: "MBL",
+    lat: 17.923, lon: 73.658, tier: 2, air: false, airNote: "Pune, 120 km", rail: false, railNote: "Satara, 60 km",
+    aka: ["panchgani", "mahabaleswar", "western ghats"],
+    coverage: "thin",
+    blurb: "Strawberries, mist and valley views from every second bend.",
+    places: [
+      { n: "Arthur's Seat", a: "12km, via Old Mahabaleshwar", note: "The sharpest drop in the ghats.", cost: 20, t: 0 },
+      { n: "Pratapgad fort", a: "24km", note: "Where Shivaji met Afzal Khan. Walk the ramparts.", cost: 30, t: 0 },
+      { n: "Mapro Garden", a: "Gureghar", note: "Free entry, strawberry cream, a zoo of tourists.", cost: 0, t: 1 },
+      { n: "Venna Lake", a: "Town", note: "Boats and corn. The one evening thing to do.", cost: 200, t: 2 },
+      { n: "Strawberry farms", a: "On the Panchgani road", note: "Pick your own in season, December to April.", cost: 100, t: 1 }
+    ],
+    foods: [
+      { n: "Strawberries with cream", w: "Mapro or any farm stall", price: 120, veg: true },
+      { n: "Chikki", w: "Panchgani shops", price: 60, veg: true },
+      { n: "Pithla bhakri", w: "Local thali places", price: 130, veg: true }
+    ],
+    tips: [
+      "Buses from Pune take four hours and cost a fraction of a taxi.",
+      "The point viewpoints are all a shared taxi loop. Do it in one morning."
+    ]
+  },
+  {
+    id: "kutch", name: "Rann of Kutch", state: "Gujarat", code: "BHJ",
+    lat: 23.242, lon: 69.666, tier: 2,
+    aka: ["bhuj", "kutch", "white desert", "rann utsav"],
+    coverage: "thin",
+    blurb: "A salt desert that turns white under a full moon, and craft villages around it.",
+    places: [
+      { n: "White Rann", a: "80km from Bhuj", note: "Go at full moon. Entry closes at 11pm.", cost: 100, t: 2 },
+      { n: "Kalo Dungar", a: "Near Dhordo", note: "The highest point in Kutch. View of the whole salt flat.", cost: 0, t: 0 },
+      { n: "Nirona village", a: "40km from Bhuj", note: "Rogan art, copper bells. Watch it being made.", cost: 0, t: 1 },
+      { n: "Bhuj Aina Mahal", a: "Bhuj town", note: "Mirror palace, half restored after the earthquake.", cost: 50, t: 1 },
+      { n: "Rann Utsav tents", a: "Dhordo", note: "The festival tent city, November to February.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Bajra rotla with garlic chutney", w: "Village dhabas", price: 100, veg: true },
+      { n: "Gujarati thali", w: "Bhuj restaurants", price: 220, veg: true },
+      { n: "Dabeli", w: "Bhuj street stalls", price: 40, veg: true }
+    ],
+    tips: [
+      "The salt flat is only white from November to February. After that it is mud.",
+      "Permits are needed for some border areas. Your hotel arranges them free."
+    ]
+  },
+  {
+    id: "diu", name: "Diu", state: "Diu", code: "DIU",
+    lat: 20.714, lon: 70.987, tier: 1, rail: false, railNote: "Veraval, 90 km",
+    aka: ["diu island", "daman"],
+    coverage: "thin",
+    blurb: "A small island of Portuguese forts, empty beaches and very cheap drink.",
+    places: [
+      { n: "Diu Fort", a: "West end", note: "Huge, crumbling, sea on three sides.", cost: 0, t: 0 },
+      { n: "Nagoa beach", a: "East of town", note: "The swimming one. Hoka trees the whole way.", cost: 0, t: 1 },
+      { n: "St Paul's Church", a: "Town", note: "Still in use, white and blue.", cost: 0, t: 1 },
+      { n: "Ghoghla beach", a: "North", note: "Water sports, quieter mornings.", cost: 0, t: 2 },
+      { n: "Naida caves", a: "Near the fort", note: "Hand cut cave, five minutes inside.", cost: 0, t: 0 }
+    ],
+    foods: [
+      { n: "Gujarati thali", w: "Town restaurants", price: 200, veg: true },
+      { n: "Portuguese fish curry", w: "Beach shacks", price: 300, veg: false },
+      { n: "Prawn balchao", w: "Old town kitchens", price: 350, veg: false }
+    ],
+    tips: [
+      "Diu is a dry state technically, but the licences flow. Cheap alcohol is the local economy.",
+      "Scooters are the way around the island. 400 a day."
+    ]
+  },
+  {
+    id: "hyderabad", name: "Hyderabad", state: "Telangana", code: "HYD",
+    lat: 17.385, lon: 78.487, tier: 2,
+    aka: ["hyd", "charminar", "biryani", "secunderabad"],
+    coverage: "thin",
+    blurb: "Old city mosques, pearl shops and a biryani worth the trip alone.",
+    places: [
+      { n: "Charminar and Laad Bazaar", a: "Old city", note: "Climb the minaret early, then the bangle lanes.", cost: 50, t: 0 },
+      { n: "Golconda Fort", a: "11km", note: "Sound and light show at 6:30pm. The acoustics demo at the gate.", cost: 25, t: 2 },
+      { n: "Qutb Shahi tombs", a: "Near Golconda", note: "Restored domes, almost empty.", cost: 25, t: 1 },
+      { n: "Chowmahalla Palace", a: "Old city", note: "Nizam's palace and the chandelier hall.", cost: 100, t: 1 },
+      { n: "Hussain Sagar", a: "Centre", note: "Boat to the Buddha statue, evening breeze.", cost: 100, t: 2 }
+    ],
+    foods: [
+      { n: "Hyderabadi biryani", w: "Shah Ghouse or Paradise", price: 300, veg: false },
+      { n: "Haleem", w: "Old city, Ramadan especially", price: 180, veg: false },
+      { n: "Irani chai and osmania biscuit", w: "Nimrah cafe, Charminar", price: 50, veg: true },
+      { n: "Mirchi ka salan", w: "Biryani houses", price: 100, veg: true }
+    ],
+    tips: [
+      "The old city is a morning place. Everything shuts by 9pm except food.",
+      "Metro covers the new city. Old city needs autos or the MMTS train."
+    ]
+  },
+  {
+    id: "visakhapatnam", name: "Visakhapatnam", state: "Andhra Pradesh", code: "VTZ",
+    lat: 17.687, lon: 83.218, tier: 1,
+    aka: ["vizag", "visakha", "arakku", "andhra"],
+    coverage: "thin",
+    blurb: "A working port with a coastline that gets wild the moment you leave town.",
+    places: [
+      { n: "RK Beach and submarine museum", a: "Beach road", note: "An actual decommissioned sub you can walk through.", cost: 40, t: 1 },
+      { n: "Kailasagiri", a: "Hill above the bay", note: "Ropeway up, whole bay below.", cost: 100, t: 2 },
+      { n: "Borra caves", a: "90km, in the hills", note: "Limestone caves with a lit path. Long day trip.", cost: 60, t: 0 },
+      { n: "Araku valley", a: "115km by train", note: "Coffee plantations and a toy train through tunnels.", cost: 0, t: 0 },
+      { n: "Yarada beach", a: "15km", note: "The quiet one. No shacks, bring water.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Andhra fish pulusu", w: "Beach road restaurants", price: 280, veg: false },
+      { n: "Gongura pachadi with rice", w: "Andhra meals places", price: 150, veg: true },
+      { n: "Punugulu", w: "Street stalls, evening", price: 40, veg: true }
+    ],
+    tips: [
+      "The Araku train leaves early and returns late. It is the trip, not the destination.",
+      "Andhra food is genuinely hot. Ask for less chilli the first time."
+    ]
+  },
+  {
+    id: "tirupati", name: "Tirupati", state: "Andhra Pradesh", code: "TIR",
+    lat: 13.628, lon: 79.419, tier: 1,
+    aka: ["tirumala", "balaji", "venkateswara", "tirupathi"],
+    coverage: "thin",
+    blurb: "The busiest temple in the world, on a hill, with its own queue economy.",
+    places: [
+      { n: "Tirumala temple", a: "22km up the hill", note: "Book a darshan slot online. Walk-in queues run 6 hours.", cost: 300, t: 0 },
+      { n: "Sri Venkateswara museum", a: "Tirumala", note: "Temple history and the old ornaments.", cost: 0, t: 1 },
+      { n: "Kapila Theertham", a: "Foot of the hill", note: "Waterfall temple. Quiet on weekdays.", cost: 0, t: 1 },
+      { n: "Chandragiri fort", a: "12km", note: "Vijayanagara palace, mostly empty.", cost: 25, t: 1 }
+    ],
+    foods: [
+      { n: "Temple laddu", w: "Counter outside the temple", price: 50, veg: true },
+      { n: "Andhra thali", w: "Tirupati town hotels", price: 150, veg: true },
+      { n: "Pulihora", w: "Temple canteens", price: 40, veg: true }
+    ],
+    tips: [
+      "Book darshan on the TTD site the day slots open. It is the difference between two hours and eight.",
+      "Head and shoulders must be covered. No phones inside."
+    ]
+  },
+  {
+    id: "ooty", name: "Ooty", state: "Tamil Nadu", code: "OOT",
+    lat: 11.410, lon: 76.695, tier: 2, air: false, airNote: "Coimbatore, 90 km", rail: false, railNote: "Mettupalayam, 50 km",
+    aka: ["udhagamandalam", "udhagamandalam", "nilgiris", "ootacamund"],
+    coverage: "thin",
+    blurb: "Tea gardens, a toy train, and the coldest nights in the south.",
+    places: [
+      { n: "Nilgiri mountain railway", a: "Mettupalayam to Ooty", note: "Steam engine, five hours up. Book on IRCTC early.", cost: 300, t: 0 },
+      { n: "Botanical Gardens", a: "Town", note: "The 20 million year old fossil tree.", cost: 100, t: 0 },
+      { n: "Doddabetta peak", a: "10km", note: "Highest in the Nilgiris. Go before 9am for the view.", cost: 50, t: 0 },
+      { n: "Ooty Lake", a: "Town", note: "Boats and a badly maintained park. Skip if short on time.", cost: 100, t: 2 },
+      { n: "Tea factory", a: "On the Coonoor road", note: "See the leaf become tea, buy at the gate.", cost: 50, t: 1 }
+    ],
+    foods: [
+      { n: "Varkey and tea", w: "Bakeries on Charing Cross", price: 60, veg: true },
+      { n: "Nilgiri tea", w: "Any tea shop", price: 20, veg: true },
+      { n: "Homemade chocolate", w: "King's Cliff shops", price: 150, veg: true }
+    ],
+    tips: [
+      "Ooty town is crowded and loud. Coonoor, 20km down, is the better base.",
+      "The toy train sells out weeks ahead in season. Bus up, train down is the trick."
+    ]
+  },
+  {
+    id: "kodaikanal", name: "Kodaikanal", state: "Tamil Nadu", code: "KOD",
+    lat: 10.238, lon: 77.489, tier: 2, air: false, airNote: "Madurai, 120 km",
+    aka: ["kodai", "princess of hill stations", "palani hills"],
+    coverage: "thin",
+    blurb: "A star shaped lake in a forest, and mist that arrives at four every afternoon.",
+    places: [
+      { n: "Kodai Lake", a: "Centre", note: "5km loop. Cycle it, walk it, or row it.", cost: 100, t: 0 },
+      { n: "Coaker's Walk", a: "Edge of the lake", note: "1km cliff path. Best at 6am before the clouds.", cost: 20, t: 0 },
+      { n: "Pillar Rocks", a: "7km", note: "Three granite towers. Viewpoint is 20 rupees.", cost: 20, t: 1 },
+      { n: "Dolphin's Nose", a: "8km, walk the last 2km", note: "Flat rock over the valley, waterfall below.", cost: 0, t: 0 },
+      { n: "Bryant Park", a: "Lake edge", note: "Botanical garden, best in April for the flowers.", cost: 50, t: 1 }
+    ],
+    foods: [
+      { n: "Hot homemade chocolate", w: "Shops on PT Road", price: 60, veg: true },
+      { n: "Cheese omelette and toast", w: "Bakeries near the lake", price: 120, veg: false },
+      { n: "Fresh carrots and hill vegetables", w: "Daily market", price: 40, veg: true }
+    ],
+    tips: [
+      "The lake is the town. Everything else is a shared taxi away.",
+      "Buses from Madurai take four hours on a very winding road. Take the tablets."
+    ]
+  }
+,
+  {
+    id: "mahabalipuram", name: "Mahabalipuram", state: "Tamil Nadu", code: "MHM",
+    lat: 12.620, lon: 80.194, tier: 1, air: false, airNote: "Chennai, 55 km",
+    aka: ["mamallapuram", "mahabalipuram", "shore temple", "mahabs"],
+    coverage: "thin",
+    blurb: "Pallava stone carving on the beach, an hour out of Chennai.",
+    places: [
+      { n: "Shore Temple", a: "Sea front", note: "One of the oldest stone temples in the south. Sunrise.", cost: 40, t: 0 },
+      { n: "Pancha Rathas", a: "South end", note: "Five chariots cut from single rocks.", cost: 40, t: 0 },
+      { n: "Arjuna's Penance", a: "Main hill", note: "The giant bas relief. Best light late afternoon.", cost: 0, t: 1 },
+      { n: "Krishna's Butterball", a: "Town", note: "A boulder that should not be standing. It is.", cost: 0, t: 1 },
+      { n: "Covelong beach", a: "15km north", note: "Surf lessons and a fishing village.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Prawn fry", w: "Beach road shacks", price: 300, veg: false },
+      { n: "Filter coffee", w: "Anywhere", price: 25, veg: true },
+      { n: "Idli podi", w: "Breakfast stalls", price: 50, veg: true }
+    ],
+    tips: [
+      "One ticket covers the Shore Temple, Pancha Rathas and the hill on the same day.",
+      "Chennai to Mahabs is a 90 minute bus from Guindy for 40 rupees."
+    ]
+  },
+  {
+    id: "madurai", name: "Madurai", state: "Tamil Nadu", code: "IXM",
+    lat: 9.925, lon: 78.119, tier: 1,
+    aka: ["meenakshi", "temple city", "madura"],
+    coverage: "thin",
+    blurb: "A temple the size of a town, and a city that has never really slept.",
+    places: [
+      { n: "Meenakshi Amman Temple", a: "Old city", note: "Four gopurams, thousand pillar hall. Free, no phones.", cost: 0, t: 0 },
+      { n: "Temple art museum", a: "Inside the temple", note: "Small, cool, an hour of carving history.", cost: 50, t: 1 },
+      { n: "Thirumalai Nayakkar Mahal", a: "1km east", note: "Courtyard palace, light and sound show at night.", cost: 50, t: 2 },
+      { n: "Gandhi museum", a: "Town", note: "In the old palace. The blood stained dhoti is here.", cost: 20, t: 1 },
+      { n: "Alagar Kovil", a: "20km", note: "Hill temple, monkeys, and a walk up.", cost: 0, t: 0 }
+    ],
+    foods: [
+      { n: "Jigarthanda", w: "Near the temple, evening", price: 50, veg: true },
+      { n: "Kari dosa", w: "Konar Mess", price: 150, veg: false },
+      { n: "Paruthi paal", w: "Street stalls", price: 40, veg: true },
+      { n: "Banana buns", w: "Bakeries, evening", price: 20, veg: true }
+    ],
+    tips: [
+      "The temple opens at 5am and the queue is nothing then.",
+      "Madurai is the airport for Rameswaram and Kodaikanal. It is a useful hub."
+    ]
+  },
+  {
+    id: "rameswaram", name: "Rameswaram", state: "Tamil Nadu", code: "RMM",
+    lat: 9.288, lon: 79.313, tier: 1, air: false, airNote: "Madurai, 170 km",
+    aka: ["rameshwaram", "dhanushkodi", "pamban"],
+    coverage: "thin",
+    blurb: "An island temple town, a bridge over the sea, and the end of the country.",
+    places: [
+      { n: "Ramanathaswamy Temple", a: "Town", note: "The longest corridor in India. 22 wells to bathe in.", cost: 0, t: 0 },
+      { n: "Dhanushkodi", a: "18km", note: "The ghost town destroyed in 1964. Land ends here.", cost: 0, t: 0 },
+      { n: "Pamban bridge", a: "On the way in", note: "The old rail bridge opens for ships. Stand and watch.", cost: 0, t: 1 },
+      { n: "Agnitheertham", a: "East shore", note: "Sea bathing spot, right by the temple.", cost: 0, t: 1 },
+      { n: "Kothandaramaswamy temple", a: "On the Dhanushkodi road", note: "The only structure that survived the cyclone.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Fish curry rice", w: "Town messes", price: 180, veg: false },
+      { n: "Vegetarian thali", w: "Temple side hotels", price: 120, veg: true },
+      { n: "Kothu parotta", w: "Evening stalls", price: 110, veg: false }
+    ],
+    tips: [
+      "The island is dry and vegetarian near the temple. Fish is further out.",
+      "Dhanushkodi is a shared jeep from town. Agree the fare and the return time."
+    ]
+  },
+  {
+    id: "kanyakumari", name: "Kanyakumari", state: "Tamil Nadu", code: "KKM",
+    lat: 8.084, lon: 77.549, tier: 1, air: false, airNote: "Thiruvananthapuram, 90 km",
+    aka: ["cape comorin", "kumari", "vivekananda rock"],
+    coverage: "thin",
+    blurb: "Three seas meeting at the last rock of India, and a very good sunrise.",
+    places: [
+      { n: "Vivekananda Rock", a: "Ferry from the shore", note: "Ferry queues are long by 9am. Go at 7.", cost: 50, t: 0 },
+      { n: "Thiruvalluvar statue", a: "Next to the rock", note: "133 feet, one for each chapter of the Kural.", cost: 0, t: 0 },
+      { n: "Kumari Amman temple", a: "Shore", note: "On the water, at the confluence.", cost: 0, t: 0 },
+      { n: "Sunrise and sunset point", a: "Town", note: "Both from the same town. That is the whole draw.", cost: 0, t: 2 },
+      { n: "Padmanabhapuram palace", a: "35km, in Kerala", note: "Wooden Travancore palace, cool and empty.", cost: 100, t: 1 }
+    ],
+    foods: [
+      { n: "Banana chips", w: "Shops on the main road", price: 80, veg: true },
+      { n: "Kerala fish moilee", w: "Restaurants near the shore", price: 280, veg: false },
+      { n: "Pazham pori", w: "Evening stalls", price: 30, veg: true }
+    ],
+    tips: [
+      "The town is small and the hotels are basic. Two nights is plenty.",
+      "It is the last stop on the Kerala and Tamil railway lines. Trains are the way in."
+    ]
+  },
+  {
+    id: "coorg", name: "Coorg", state: "Karnataka", code: "COG",
+    lat: 12.424, lon: 75.738, tier: 2, air: false, airNote: "Mangaluru, 135 km", rail: false, railNote: "Mysuru, 120 km",
+    aka: ["kodagu", "madikeri", "coffee", "scotland of india"],
+    coverage: "thin",
+    blurb: "Coffee estates, waterfalls and homestays that feed you like family.",
+    places: [
+      { n: "Abbey Falls", a: "8km from Madikeri", note: "Short walk from the road. Best just after the rains.", cost: 30, t: 0 },
+      { n: "Raja's Seat", a: "Madikeri", note: "Garden on a ridge. Sunset crowd, worth it.", cost: 10, t: 2 },
+      { n: "Dubare elephant camp", a: "Near Kushalnagar", note: "Forest department camp. Bathing the elephants at 9am.", cost: 300, t: 0 },
+      { n: "Namdroling monastery", a: "Bylakuppe", note: "Golden temple, huge, and the monks are friendly.", cost: 0, t: 1 },
+      { n: "Coffee estate walk", a: "Any homestay", note: "Most homestays will walk you through their own estate.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Pandi curry", w: "Kodava homestays", price: 300, veg: false },
+      { n: "Kadambuttu with chicken", w: "Kodava kitchens", price: 250, veg: false },
+      { n: "Coorg filter coffee", w: "Any estate homestay", price: 30, veg: true }
+    ],
+    tips: [
+      "A homestay with meals included is cheaper than a hotel plus restaurants.",
+      "You need a vehicle or a very patient bus habit. Everything is 20km apart."
+    ]
+  },
+  {
+    id: "chikmagalur", name: "Chikmagalur", state: "Karnataka", code: "CKM",
+    lat: 13.316, lon: 75.772, tier: 1, air: false, airNote: "Mangaluru, 150 km", rail: false, railNote: "Kadur, 40 km",
+    aka: ["chikkamagaluru", "mullayanagiri", "kemmangundi", "coffee"],
+    coverage: "thin",
+    blurb: "The highest peak in Karnataka, and coffee everywhere you look.",
+    places: [
+      { n: "Mullayanagiri peak", a: "22km", note: "Highest in Karnataka. Drive to the base, walk the last km.", cost: 20, t: 0 },
+      { n: "Baba Budangiri", a: "Beyond Mullayanagiri", note: "Caves and a shrine. Combine with the peak.", cost: 0, t: 0 },
+      { n: "Hebbe Falls", a: "Kemmangundi", note: "Jeep from Kemmangundi, then a walk. Closed in heavy rain.", cost: 400, t: 1 },
+      { n: "Hirekolale Lake", a: "10km", note: "Sunset lake with the hills behind it.", cost: 0, t: 2 },
+      { n: "Coffee curing workshop", a: "Town", note: "Small units let you watch the drying floors.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Akki rotti with chutney", w: "Local dhabas", price: 80, veg: true },
+      { n: "Filter coffee", w: "Estate homestays", price: 25, veg: true },
+      { n: "Neer dosa with chicken", w: "Town restaurants", price: 220, veg: false }
+    ],
+    tips: [
+      "Homestays on the estates are the whole point. Book one with meals.",
+      "The ghat road from Bengaluru is six hours. Leave at 5am."
+    ]
+  },
+  {
+    id: "udupi", name: "Udupi", state: "Karnataka", code: "UDP",
+    lat: 13.341, lon: 74.742, tier: 1, air: false, airNote: "Mangaluru, 55 km",
+    aka: ["manipal", "malpe", "udipi", "temple food"],
+    coverage: "thin",
+    blurb: "The temple town that invented a whole school of vegetarian cooking.",
+    places: [
+      { n: "Krishna Temple", a: "Town centre", note: "The kitchen feeds thousands a day. See the golden chariot.", cost: 0, t: 0 },
+      { n: "Malpe beach", a: "6km", note: "Wide, clean, and the ferry to St Mary's leaves from here.", cost: 0, t: 1 },
+      { n: "St Mary's Island", a: "Ferry from Malpe", note: "Basalt columns on the beach. Last ferry back at 5pm.", cost: 300, t: 0 },
+      { n: "Kaup lighthouse", a: "12km south", note: "Climb it, then the rocks below.", cost: 20, t: 2 },
+      { n: "Malpe fish market", a: "Harbour", note: "Morning auction, 6am. Not for the squeamish.", cost: 0, t: 0 }
+    ],
+    foods: [
+      { n: "Udupi thali", w: "Mitra Samaj or Diana", price: 120, veg: true },
+      { n: "Masala dosa", w: "Anywhere in town", price: 60, veg: true },
+      { n: "Goli baje", w: "Evening stalls", price: 40, veg: true },
+      { n: "Neer dosa with fish curry", w: "Coastal messes", price: 200, veg: false }
+    ],
+    tips: [
+      "Udupi food is vegetarian and cheap. The fish is in the coastal villages.",
+      "St Mary's ferry is weather dependent. Check in the morning."
+    ]
+  },
+  {
+    id: "alappuzha", name: "Alappuzha", state: "Kerala", code: "ALP",
+    lat: 9.498, lon: 76.338, tier: 2, air: false, airNote: "Kochi, 85 km",
+    aka: ["alleppey", "alappuzha", "houseboat", "backwaters", "alappey"],
+    coverage: "thin",
+    blurb: "Backwaters, houseboats and a beach that nobody mentions.",
+    places: [
+      { n: "Backwater houseboat", a: "Punnamada jetty", note: "Day cruise is half the price of an overnight. Do that.", cost: 3000, t: 0 },
+      { n: "Village canoe ride", a: "Kainakary", note: "Small canals the houseboats cannot enter. Better.", cost: 800, t: 0 },
+      { n: "Alappuzha beach and pier", a: "Town", note: "150 year old pier into the sea.", cost: 0, t: 2 },
+      { n: "Marari beach", a: "11km", note: "Empty sand, fishing boats, no shacks.", cost: 0, t: 1 },
+      { n: "Toddy shop lunch", a: "On the Kuttanad road", note: "Toddy and karimeen. A Kerala institution.", cost: 300, t: 1 }
+    ],
+    foods: [
+      { n: "Karimeen pollichathu", w: "Toddy shops", price: 350, veg: false },
+      { n: "Kappa and meen curry", w: "Village toddy shops", price: 200, veg: false },
+      { n: "Puttu and kadala", w: "Breakfast places", price: 60, veg: true }
+    ],
+    tips: [
+      "Book a houseboat direct with the owner, not through an agent. Half the price.",
+      "The overnight houseboats run the engine till 5:30pm and stop. A day cruise sees more."
+    ]
+  },
+  {
+    id: "varkala", name: "Varkala", state: "Kerala", code: "VRK",
+    lat: 8.734, lon: 76.706, tier: 2, air: false, airNote: "Thiruvananthapuram, 50 km",
+    aka: ["varkala cliff", "papanasam", "kerala beach"],
+    coverage: "thin",
+    blurb: "A red cliff over the sea, with cafes on the edge and a temple at the bottom.",
+    places: [
+      { n: "Varkala cliff", a: "North cliff", note: "The whole strip. Walk it at sunset, eat on it after.", cost: 0, t: 2 },
+      { n: "Papanasam beach", a: "Below the cliff", note: "Holy bathing beach. Currents are strong.", cost: 0, t: 0 },
+      { n: "Janardanaswamy temple", a: "Cliff top", note: "2,000 years old, right above the water.", cost: 0, t: 0 },
+      { n: "Kappil backwaters", a: "8km north", note: "Where the lake meets the sea. Boats and empty sand.", cost: 0, t: 1 },
+      { n: "Sivagiri mutt", a: "3km", note: "Sree Narayana Guru's ashram. Quiet and cool.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Kerala fish thali", w: "Cliff restaurants", price: 250, veg: false },
+      { n: "Banana fritters", w: "Shacks", price: 40, veg: true },
+      { n: "Appam with stew", w: "Breakfast places on the cliff", price: 120, veg: true }
+    ],
+    tips: [
+      "North cliff is the backpacker strip, south cliff is quieter and cheaper.",
+      "The sea here has a nasty undercurrent. Swim where the lifeguards are."
+    ]
+  },
+  {
+    id: "portblair", name: "Port Blair", state: "Andaman and Nicobar", code: "IXZ",
+    lat: 11.623, lon: 92.726, tier: 2, road: false,
+    aka: ["andaman", "havelock", "swaraj dweep", "cellular jail", "andamans"],
+    coverage: "thin",
+    blurb: "Islands with water so clear it looks edited, two hours from Chennai by air.",
+    places: [
+      { n: "Cellular Jail", a: "Port Blair", note: "The light and sound show at 6pm is the thing.", cost: 100, t: 2 },
+      { n: "Radhanagar beach", a: "Havelock, ferry", note: "The famous one. Ferry from Port Blair at 6:30am.", cost: 1200, t: 0 },
+      { n: "Ross Island", a: "Boat from Aberdeen jetty", note: "British ruins under jungle, deer everywhere.", cost: 500, t: 0 },
+      { n: "Neil Island", a: "Ferry", note: "Quieter than Havelock, better for snorkelling on a budget.", cost: 1000, t: 0 },
+      { n: "Corbyn's Cove", a: "8km", note: "Closest beach to town. Fine for an hour.", cost: 0, t: 1 }
+    ],
+    foods: [
+      { n: "Fish curry rice", w: "Local messes in Aberdeen", price: 200, veg: false },
+      { n: "Coconut prawn curry", w: "Havelock beach shacks", price: 350, veg: false },
+      { n: "Fresh fruit", w: "Aberdeen market", price: 80, veg: true }
+    ],
+    tips: [
+      "Ferries to Havelock sell out. Book online as soon as your dates are fixed.",
+      "Everything costs more here than the mainland. Budget for it."
+    ]
+  }
+
 ];
 
 if (typeof module !== "undefined") module.exports = { ORIGIN, DESTINATIONS };
@@ -1000,6 +2009,14 @@ function hasAirport(dests) {
   return dests.every((d) => d.air !== false);
 }
 
+function hasRoad(dests) {
+  return dests.every((d) => d.road !== false);
+}
+
+function hasRail(dests) {
+  return dests.every((d) => d.rail !== false);
+}
+
 function buildPlan(input) {
   const dests = (input.destIds || [])
     .map((id) => DESTINATIONS.find((d) => d.id === id))
@@ -1008,6 +2025,8 @@ function buildPlan(input) {
   const style = STYLES[input.style] || STYLES.balanced;
   let modeKey = MODES[input.mode] ? input.mode : "train";
   if (modeKey === "flight" && !hasAirport(dests)) modeKey = "train";
+  if (!hasRoad(dests)) modeKey = "flight";
+  if (!hasRail(dests) && modeKey === "train") modeKey = "bus";
   const mode = MODES[modeKey];
 
   if (!dests.length) return null;
@@ -1053,7 +2072,7 @@ function buildPlan(input) {
   const perPerson = total / people;
 
   const comparisons = Object.keys(MODES)
-    .filter((key) => key !== "flight" || hasAirport(dests))
+    .filter((key) => (key !== "flight" || hasAirport(dests)) && (key === "flight" || hasRoad(dests)) && (key !== "train" || hasRail(dests)))
     .map((key) => {
       const t = transportFor(dests, key, people);
       return {
@@ -1148,6 +2167,11 @@ if (typeof module !== "undefined") {
 
   var el = {
     chips: $("#chips"),
+    search: $("#placeSearch"),
+    searchClear: $("#searchClear"),
+    searchList: $("#searchList"),
+    searchEmpty: $("#searchEmpty"),
+    searchNote: $("#searchNote"),
     modes: $("#modes"),
     styles: $("#styles"),
     peopleVal: $("#peopleVal"),
@@ -1169,6 +2193,18 @@ if (typeof module !== "undefined") {
     });
   }
 
+  function railDest() {
+    return state.destIds.map(function (id) {
+      return DESTINATIONS.find(function (x) { return x.id === id; });
+    }).filter(function (d) { return d && d.rail === false; })[0];
+  }
+
+  function islandDest() {
+    return state.destIds.map(function (id) {
+      return DESTINATIONS.find(function (x) { return x.id === id; });
+    }).filter(function (d) { return d && d.road === false; })[0];
+  }
+
   function noAirDest() {
     return state.destIds.map(function (id) {
       return DESTINATIONS.find(function (x) { return x.id === id; });
@@ -1177,18 +2213,264 @@ if (typeof module !== "undefined") {
 
   /* ---------- form ---------- */
 
-  function buildChips() {
-    el.chips.innerHTML = DESTINATIONS.map(function (d) {
-      return '<button class="chip" type="button" data-id="' + d.id + '" aria-pressed="false">' +
-        '<span class="n">' + d.name + "</span>" +
-        (d.state && d.state !== d.name ? '<span class="s">' + d.state + "</span>" : '<span class="s">&nbsp;</span>') +
-        '<span class="idx" aria-hidden="true"></span></button>';
-    }).join("");
+  /* ---------- search ---------- */
+
+  var FEATURED = DESTINATIONS.slice(0, 12);
+  var activeOpt = -1;
+  var lastResults = [];
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function lev(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length, i, j, cur;
+    if (!m) return n;
+    if (!n) return m;
+    var prev = [];
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur = [i];
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+
+  function fields(d) {
+    return [norm(d.name), norm(d.state)].concat((d.aka || []).map(norm));
+  }
+
+  function score(d, q) {
+    var f = fields(d), name = f[0], state = f[1], aka = f.slice(2);
+    if (name === q) return 100;
+    if (aka.indexOf(q) > -1) return 96;
+    if (name.indexOf(q) === 0) return 92;
+    if (aka.some(function (a) { return a.indexOf(q) === 0; })) return 86;
+    if (name.indexOf(q) > -1) return 80;
+    if (aka.some(function (a) { return a.indexOf(q) > -1; })) return 70;
+    if (state === q) return 68;
+    if (state.indexOf(q) === 0) return 64;
+    if (norm(d.code) === q) return 60;
+    if (norm(d.blurb).indexOf(q) > -1) return 30;
+    var tol = q.length <= 4 ? 1 : q.length <= 7 ? 2 : 3, best = 0;
+    [name].concat(aka, [state]).forEach(function (c) {
+      var dist = lev(c, q);
+      if (dist <= tol) best = Math.max(best, 50 - dist * 4);
+    });
+    return best;
+  }
+
+  function find(q) {
+    var key = norm(q);
+    if (!key) return [];
+    return DESTINATIONS
+      .map(function (d) { return { d: d, s: score(d, key) }; })
+      .filter(function (r) { return r.s > 0; })
+      .sort(function (a, b) { return b.s - a.s || a.d.name.localeCompare(b.d.name); })
+      .map(function (r) { return r.d; });
+  }
+
+  function nearest(q) {
+    var key = norm(q);
+    if (!key) return [];
+    return DESTINATIONS
+      .map(function (d) {
+        var best = 99;
+        fields(d).forEach(function (f) { best = Math.min(best, lev(f, key)); });
+        return { d: d, n: best };
+      })
+      .sort(function (a, b) { return a.n - b.n; })
+      .slice(0, 3)
+      .filter(function (r) { return r.n <= 3; })
+      .map(function (r) { return r.d; });
+  }
+
+  function isPicked(d) { return state.destIds.indexOf(d.id) > -1; }
+
+  function buildSearch() {
+    var q = el.search;
+    if (!q) return;
+
+    q.addEventListener("input", function () {
+      activeOpt = -1;
+      el.searchClear.hidden = !q.value;
+      renderGrid();
+      renderList();
+    });
+
+    q.addEventListener("keydown", function (e) {
+      var key = e.key;
+      if (key === "ArrowDown") {
+        e.preventDefault();
+        if (!lastResults.length) return;
+        activeOpt = activeOpt >= lastResults.length - 1 ? 0 : activeOpt + 1;
+        renderList();
+      } else if (key === "ArrowUp") {
+        e.preventDefault();
+        if (!lastResults.length) return;
+        activeOpt = activeOpt <= 0 ? lastResults.length - 1 : activeOpt - 1;
+        renderList();
+      } else if (key === "Enter") {
+        if (lastResults.length) {
+          e.preventDefault();
+          pick(lastResults[activeOpt > -1 ? activeOpt : 0]);
+        }
+      } else if (key === "Escape") {
+        e.preventDefault();
+        if (q.value) clearSearch();
+        else q.blur();
+      } else if (key === "Tab") {
+        closeList();
+      }
+    });
+
+    q.addEventListener("focus", function () {
+      if (q.value) renderList();
+    });
+
+    el.searchClear.addEventListener("click", function () {
+      clearSearch();
+      q.focus();
+    });
+
+    el.searchList.addEventListener("click", function (e) {
+      var li = e.target.closest(".search-opt");
+      if (!li) return;
+      var d = DESTINATIONS.find(function (x) { return x.id === li.getAttribute("data-id"); });
+      if (d) pick(d);
+    });
+
+    el.searchEmpty.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-id]");
+      if (!btn) return;
+      pick(DESTINATIONS.find(function (x) { return x.id === btn.getAttribute("data-id"); }));
+    });
+
     el.chips.addEventListener("click", function (e) {
       var btn = e.target.closest(".chip");
       if (!btn) return;
       toggleDest(btn.getAttribute("data-id"));
     });
+
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".search")) closeList();
+    });
+  }
+
+  function clearSearch() {
+    el.search.value = "";
+    el.searchClear.hidden = true;
+    activeOpt = -1;
+    closeList();
+    el.searchEmpty.hidden = true;
+    renderGrid();
+  }
+
+  function closeList() {
+    el.searchList.hidden = true;
+    el.chips.hidden = false;
+    el.searchList.innerHTML = "";
+    lastResults = [];
+    el.search.setAttribute("aria-expanded", "false");
+    el.search.removeAttribute("aria-activedescendant");
+  }
+
+  function pick(d) {
+    if (!d) return;
+    if (!isPicked(d) && state.destIds.length >= MAX_DESTS) {
+      warn("Three places is the limit for one trip.");
+      return;
+    }
+    toggleDest(d.id);
+    activeOpt = -1;
+    closeList();
+    if (el.search.value) renderGrid();
+    syncForm();
+    update();
+  }
+
+  function chipHtml(d) {
+    var idx = state.destIds.indexOf(d.id);
+    return '<button class="chip" type="button" data-id="' + d.id + '" aria-pressed="' + (idx > -1) + '">' +
+      '<span class="n">' + d.name + "</span>" +
+      (d.state && d.state !== d.name ? '<span class="s">' + d.state + "</span>" : '<span class="s">&nbsp;</span>') +
+      '<span class="idx" aria-hidden="true">' + (idx > -1 ? String(idx + 1) : "") + "</span></button>";
+  }
+
+  function renderGrid() {
+    var q = el.search ? el.search.value.trim() : "";
+    var list, note;
+    if (q) {
+      list = find(q).slice(0, 30);
+      note = list.length
+        ? list.length + (list.length === 1 ? " match for " : " matches for ") + "\u201C" + q + "\u201D"
+        : "";
+    } else {
+      list = FEATURED.slice();
+      state.destIds.forEach(function (id) {
+        var d = DESTINATIONS.find(function (x) { return x.id === id; });
+        if (d && list.indexOf(d) < 0) list.push(d);
+      });
+      note = "Twelve favourites below. Search above for the other " + (DESTINATIONS.length - FEATURED.length) + ", or type a state.";
+    }
+    el.chips.innerHTML = list.map(chipHtml).join("");
+    if (!el.searchList || el.searchList.hidden) el.chips.hidden = false;
+    if (el.searchNote) el.searchNote.textContent = note;
+    if (!list.length) {
+      el.chips.innerHTML = "";
+      renderEmpty(q);
+    } else if (el.searchEmpty) {
+      el.searchEmpty.hidden = true;
+      el.searchEmpty.innerHTML = "";
+    }
+  }
+
+  function renderList() {
+    var q = el.search.value.trim();
+    if (!q) { closeList(); return; }
+    lastResults = find(q).slice(0, 8);
+    if (!lastResults.length) {
+      closeList();
+      renderEmpty(q);
+      return;
+    }
+    el.searchEmpty.hidden = true;
+    el.searchEmpty.innerHTML = "";
+    el.searchList.innerHTML = lastResults.map(function (d, i) {
+      var picked = isPicked(d);
+      return '<li class="search-opt' + (i === activeOpt ? " on" : "") + '" role="option" id="sopt-' + i +
+        '" data-id="' + d.id + '" aria-selected="' + (picked || i === activeOpt) + '">' +
+        '<span class="n">' + d.name + "</span>" +
+        (d.coverage === "thin" ? '<span class="tag">lighter</span>' : "") +
+        '<span class="s">' + (picked ? "added" : d.state) + "</span></li>";
+    }).join("");
+    el.searchList.hidden = false;
+    el.chips.hidden = true;
+    el.search.setAttribute("aria-expanded", "true");
+    if (activeOpt > -1) el.search.setAttribute("aria-activedescendant", "sopt-" + activeOpt);
+    else el.search.removeAttribute("aria-activedescendant");
+  }
+
+  function renderEmpty(q) {
+    if (!el.searchEmpty) return;
+    var near = nearest(q);
+    el.searchEmpty.innerHTML = "<p><b>" + esc(q) + "</b> is not in the list yet. Chalo only prices places it has " +
+      "coordinates and hand checked costs for, so it will not guess a plan for this one.</p>" +
+      (near.length
+        ? '<p class="search-note">Closest in the list, tap one to use it</p><div class="sugg">' +
+          near.map(function (d) { return '<button type="button" data-id="' + d.id + '">' + d.name + "</button>"; }).join("") + "</div>"
+        : '<p class="search-note">Try a state name like Kerala or Rajasthan to see what we cover.</p>');
+    el.searchEmpty.hidden = false;
   }
 
   function buildModes() {
@@ -1232,6 +2514,7 @@ if (typeof module !== "undefined") {
       state.destIds.push(id);
       if (state.days < state.destIds.length) state.days = state.destIds.length;
     }
+    renderGrid();
     syncForm();
     update();
   }
@@ -1239,10 +2522,18 @@ if (typeof module !== "undefined") {
   function syncForm() {
     var flyable = airOk();
     if (!flyable && state.mode === "flight") state.mode = "train";
+    var island = islandDest();
+    if (island && state.mode !== "flight") state.mode = "flight";
+    var noRail = railDest();
+    if (noRail && !island && state.mode === "train") state.mode = "bus";
     var blocked = noAirDest();
-    el.modeHint.textContent = blocked
-      ? "No airport at " + blocked.name + ". Nearest is " + blocked.airNote + ", so flights are off for this trip."
-      : "";
+    el.modeHint.textContent = island
+      ? island.name + " is an island. Getting there means a flight, so bus, train and car are off."
+      : blocked
+        ? "No airport at " + blocked.name + ". Nearest is " + blocked.airNote + ", so flights are off for this trip."
+        : noRail
+          ? "No railway station at " + noRail.name + ". Nearest is " + noRail.railNote + ", so train is off for this trip."
+          : "";
     Array.prototype.forEach.call(el.chips.children, function (btn) {
       var id = btn.getAttribute("data-id");
       var idx = state.destIds.indexOf(id);
@@ -1255,6 +2546,12 @@ if (typeof module !== "undefined") {
       if (key === "flight") {
         btn.disabled = !flyable;
         btn.title = flyable ? "" : "No airport at " + (blocked ? blocked.name : "one of your places");
+      } else if (island) {
+        btn.disabled = true;
+        btn.title = island.name + " is an island. Fly there.";
+      } else if (key === "train" && noRail) {
+        btn.disabled = true;
+        btn.title = "No railway station at " + noRail.name + ".";
       }
     });
     Array.prototype.forEach.call(el.styles.children, function (btn) {
@@ -1343,10 +2640,14 @@ if (typeof module !== "undefined") {
           '<span class="stop-cost' + (s.cost ? "" : " free") + '">' + costLabel(s.cost) + "</span></div>" +
           '<p class="stop-note">' + s.a + " \u00B7 " + s.note + "</p></div></div>";
       }).join("");
+      var firstOfDest = plan.itinerary.filter(function (x) { return x.dest === d.dest; })[0] === d;
+      var thin = d.dest.coverage === "thin" && firstOfDest
+        ? '<p class="coverage-note">Lighter detail: fewer places and dishes for ' + d.dest.name + " than the twelve main cities.</p>"
+        : "";
       return '<article class="day"><div class="day-head"><span class="day-num">Day ' + d.day + "</span>" +
         '<h3 class="day-place">' + d.dest.name +
         (d.dest.state && d.dest.state !== d.dest.name ? "<small>" + d.dest.state + "</small>" : "") +
-        "</h3></div>" + travel + rows + "</article>";
+        "</h3></div>" + thin + travel + rows + "</article>";
     }).join("");
 
     var foodHtml = plan.foodList.map(function (f) {
@@ -1366,6 +2667,13 @@ if (typeof module !== "undefined") {
         '<span class="track"><span class="fill" style="width:' + Math.max(4, w) + '%"></span></span>' +
         '<span class="mval">' + inr(m.perPerson) + "</span></div>";
     }).join("");
+
+    var noRail = plan.dests.filter(function (d) { return d.rail === false; });
+    var railNote = noRail.length
+      ? '<p class="fine" style="margin-top:10px">No railway station at ' +
+        noRail.map(function (d) { return d.name + " (nearest " + d.railNote + ")"; }).join(", ") +
+        ", so train fares are not shown.</p>"
+      : "";
 
     var saveHtml = plan.savings.length ? plan.savings.map(function (s) {
       return '<div class="save"><span class="save-amt">' + inr(s.amount) + "</span><div>" +
@@ -1407,12 +2715,13 @@ if (typeof module !== "undefined") {
           '<section class="panel"><p class="panel-label">The money <b>for ' + plan.people + " " + (plan.people === 1 ? "person" : "people") + "</b></p>" +
             '<div class="bar">' + bar + '</div><ul class="legend">' + legend + "</ul></section>" +
           '<section class="panel"><p class="panel-label">Getting there <b>per person, return</b></p>' + modeRows +
+            railNote +
             '<p class="fine" style="margin-top:10px">' + plan.mode.note + ".</p></section>" +
           '<section class="panel"><p class="panel-label">Spend less</p>' + saveHtml + "</section>" +
         "</aside>" +
       "</div>" +
       '<section class="panel panel-fine"><p class="panel-label">Small print</p>' +
-        '<p class="fine">Indicative 2026 estimates from ' + ORIGIN.name + ", not live fares. Distances are road estimates, so treat every number as a ballpark. Nothing here is booked or held. Twelve places and their costs are hand written, not scraped from a live feed.</p>" +
+        '<p class="fine">Indicative 2026 estimates from ' + ORIGIN.name + ", not live fares. Distances are road estimates, so treat every number as a ballpark. Nothing here is booked or held. Every place, dish and price is hand written, not scraped from a live feed. Places marked lighter detail carry fewer entries than the twelve main cities.</p>" +
         '<button class="reset" type="button" id="resetBtn">Start over</button></section>';
 
     $("#resetBtn").addEventListener("click", reset);
@@ -1443,6 +2752,11 @@ if (typeof module !== "undefined") {
     state.style = "balanced";
     el.result.hidden = true;
     el.result.innerHTML = "";
+    if (el.search) { el.search.value = ""; el.searchClear.hidden = true; }
+    el.searchEmpty.hidden = true;
+    el.searchEmpty.innerHTML = "";
+    closeList();
+    renderGrid();
     syncForm();
     history.replaceState(null, "", location.pathname);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1471,13 +2785,16 @@ if (typeof module !== "undefined") {
 
   /* ---------- wire up ---------- */
 
-  buildChips();
+  buildSearch();
+  renderGrid();
+  var countEl = document.getElementById("placeCount");
+  if (countEl) countEl.textContent = String(DESTINATIONS.length);
   buildModes();
   buildStyles();
 
   var track = document.getElementById("tickerTrack");
   if (track) {
-    var names = DESTINATIONS.map(function (d) { return d.name; });
+    var names = FEATURED.map(function (d) { return d.name; });
     track.innerHTML = names.concat(names).map(function (n) { return "<span>" + n + "</span>"; }).join("");
   }
 
