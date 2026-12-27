@@ -355,6 +355,28 @@ h1 .hl {
   padding: 6px 0; border-bottom: 1px solid rgba(23, 18, 13, 0.06); font-size: 13.5px;
 }
 .legend li:last-child { border: 0; }
+.legend li.stay-line { display: block; padding: 0; }
+.stay-btn {
+  display: grid; grid-template-columns: 12px 1fr auto auto; gap: 9px; align-items: center; width: 100%;
+  min-height: 46px; padding: 6px 0; border: 0; background: transparent; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.stay-cue { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chilli); }
+.stay-cue::after { content: " +"; }
+.stay-btn[aria-expanded="true"] .stay-cue::after { content: " \2212"; }
+.stay-panel { margin: 2px 0 8px; padding: 11px 12px; border: 1px dashed var(--line); border-radius: 11px; background: var(--paper); }
+.stay-intro { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink2); }
+.stay-dest { margin-top: 14px; }
+.stay-sum { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--ink2); }
+.stay-area { padding: 10px 0; border-top: 1px dashed var(--line); margin-top: 9px; }
+.stay-name { margin: 0; font-size: 14px; font-weight: 600; }
+.stay-text { margin: 2px 0 7px; font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
+.stay-bands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.stay-band { padding: 4px 5px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 10px; line-height: 1.4; color: var(--ink2); }
+.stay-band i { display: block; font-style: normal; font-size: 8px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); }
+.stay-band.on { background: var(--mango); border-color: var(--mango); color: var(--ink); }
+.stay-band.on i { color: var(--ink); }
+.stay-flag { margin: 4px 0 0; font-size: 11.5px; color: var(--chilli); }
 .legend .sw { width: 12px; height: 12px; border-radius: 3px; }
 .legend .amt { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
 .legend .pct { font-family: var(--mono); font-size: 10.5px; color: var(--ink3); min-width: 32px; text-align: right; }
@@ -1876,6 +1898,62 @@ if (typeof module !== "undefined") module.exports = { ORIGIN, DESTINATIONS };
 
 /* Chalo trip planner - budget engine. Pure functions, no DOM. */
 
+/* Where to stay: named areas, never named properties. [area, what is there, suits, note, price factor against the budget's nightly rate] */
+const STAYS = {
+  hampi: [["Hampi Bazaar side", "Small family guesthouses in the village lanes", "Walkers who want the temples at the door", "Walk to Virupaksha and Hemakuta. Very limited rooms, so confirm what is open before you go.", 1.0], ["Anegundi", "Village homestays across the river", "Quiet, slower stays", "Across the Tungabhadra from the main ruins; crossings depend on the river.", 1.0], ["Kamalapur and Hospet", "Hotels and resorts", "Families, anyone arriving late", "Kamalapur is a few km from the ruins, Hospet about 13 km. You will need an auto each day.", 1.15]],
+  goa: [["Panaji and Fontainhas", "Heritage guesthouses, city hotels, hostels", "Short trips and first visits", "Central: Old Goa and the Divar ferry are close, beaches need a ride.", 1.0], ["Anjuna and Vagator", "Hostels, beach guesthouses, boutique stays", "Friends, nightlife", "Near Anjuna Beach and Chapora Fort. About 20 km from Panaji.", 1.0], ["Calangute and Candolim", "Hotels and resorts", "Families who want a busy beach", "Close to Fort Aguada.", 1.2], ["Palolem", "Beach huts and guesthouses", "Slow beach days", "Far south, around 70 km from Panaji. Not worth it on a very short trip with North Goa plans.", 1.0]],
+  udaipur: [["Lal Ghat and Jagdish Temple lanes", "Haveli guesthouses and hostels, many with lake view roofs", "First visits, walkers", "Walk to City Palace, the temple and the boat ghats.", 1.0], ["Hanuman Ghat", "Quieter lake-facing guesthouses and heritage hotels", "Couples", "A footbridge from the old city, next to Ambrai Ghat.", 1.15], ["Fateh Sagar side", "Modern hotels", "Families, anyone driving", "Easier parking; a short ride to the old city.", 1.0]],
+  jaipur: [["Bani Park", "Heritage-style hotels and guesthouses", "Calm nights, train arrivals", "Near the railway station, a short ride to the old city.", 1.0], ["MI Road and C-Scheme", "City hotels, some hostels", "Food and easy transport", "Central, close to Albert Hall and the old city.", 1.1], ["Old city near Hawa Mahal", "Havelis and budget guesthouses", "Being in the bazaars", "Walk to Hawa Mahal, City Palace and Johari Bazaar. Noisy.", 1.0], ["Amer road", "Heritage and resort hotels", "A quieter splurge", "Close to Amber Fort, away from the city's evenings.", 1.3]],
+  varanasi: [["Assi Ghat", "Guesthouses, hostels, small hotels", "Calmer ghat life, students, longer stays", "Where the sunrise boat starts. A ride or long ghat walk to the main aarti.", 1.0], ["Dashashwamedh and Godowlia lanes", "Old guesthouses deep in the lanes", "Being at the centre of it", "Walk to the aarti and Kashi Vishwanath. No cars reach the door.", 1.0], ["Cantonment", "Larger hotels", "Families, comfort, early trains", "Near Varanasi Junction, a ride of several km to the ghats.", 1.2]],
+  rishikesh: [["Tapovan", "Hostels, cafes with rooms, yoga stays", "Backpackers, friends", "By Laxman Jhula, handy for rafting pickups.", 1.0], ["Swargashram", "Ashrams and simple guesthouses", "Quiet, yoga and aarti", "By Ram Jhula and Parmarth Niketan. Little vehicle access.", 0.9], ["Rishikesh town", "Plain hotels", "One night, late bus or train", "Near Triveni Ghat and the bus stand.", 1.0]],
+  kochi: [["Fort Kochi", "Homestays and heritage hotels", "Nearly everyone", "Walk to the fishing nets, St Francis Church and the beach.", 1.0], ["Mattancherry", "Smaller homestays", "A quieter, local feel", "Near the palace and Jew Town.", 0.9], ["Ernakulam", "City hotels", "Early trains and flights", "Across the water; ferry or road to Fort Kochi. Not worth it for a short sightseeing trip.", 0.95]],
+  puducherry: [["White Town", "Heritage houses and boutique hotels", "Couples, walkers", "Walk to the promenade and the ashram.", 1.25], ["Heritage Town and Mission Street", "Guesthouses, hostels, mid-range hotels", "Value, central", "A short walk to White Town.", 1.0], ["Auroville side", "Guesthouses in the greenery", "Quiet, longer stays", "About 10 km out. You will want a scooter.", 0.95]],
+  mysuru: [["Near the palace and Sayyaji Rao Road", "Lodges and city hotels", "Short trips", "Walk to the palace and Devaraja Market.", 1.0], ["Gokulam", "Guesthouses and yoga stays", "Longer, quieter stays", "A short ride north of the centre.", 0.95], ["Nazarbad and Chamundi foothills", "Larger hotels", "Families, anyone driving", "Close to the zoo and Karanji Lake.", 1.2]],
+  gokarna: [["Gokarna town", "Guesthouses and lodges", "Temple visits, late arrivals", "By Mahabaleshwar Temple; beaches are a walk or auto away.", 1.0], ["Kudle Beach", "Huts and beach stays", "Friends, sunsets", "Walkable from town.", 1.1], ["Om Beach", "Beach huts and a few resorts", "Beach-first trips", "About 4 km from town; start of the walk to Half Moon.", 1.15]],
+  munnar: [["Munnar town", "Lodges and budget hotels", "Bus arrivals, value", "Easy for jeeps and buses; less of a view.", 0.9], ["Chithirapuram and Pallivasal", "Tea-view resorts and homestays", "Couples, families", "Around 10 km south of town. Needs a car or autos.", 1.15], ["Chinnakanal", "Hill resorts", "A slow splurge", "About 20 km out. Too far for a one-night visit.", 1.3]],
+  darjeeling: [["Chowrasta and Mall Road", "Heritage hotels and guesthouses", "First visits", "Walk to Glenary's and the viewpoints. Steep lanes.", 1.15], ["Gandhi Road area", "Hostels and budget guesthouses", "Backpackers", "A walk down from Chowrasta.", 0.9], ["Near Ghoom", "Quieter homestays", "Longer stays", "About 7 km out, near Batasia Loop. Handier for Tiger Hill, far from the evenings.", 0.95]],
+  jodhpur: [["Old city near Clock Tower", "Haveli guesthouses and hostels", "First visits", "Walk to Sardar Market and Toorji ka Jhalra.", 1.0], ["Navchokiya blue lanes", "Family guesthouses under the fort", "Quiet, photos", "Uphill walk to Mehrangarh.", 0.95], ["Ratanada and Circuit House Road", "Hotels", "Families, anyone driving", "A ride to the old city, near the airport.", 1.2]],
+  jaisalmer: [["Inside the fort", "Small old guesthouses", "The setting", "Walkable, but the fort's drainage is under strain; many travellers stay just outside.", 1.1], ["Below the fort", "Haveli hotels and hostels", "Most people", "Walk to the fort and Patwon ki Haveli.", 1.0], ["Sam dunes", "Desert camps", "One night under the sky", "About 40 km out. Take it as one night, not your base.", 1.4]],
+  pushkar: [["Near the lake ghats", "Guesthouses and hostels", "Most people", "Walk to the Brahma Temple and ghats.", 1.0], ["Edge of town", "Garden guesthouses and resort camps", "Quiet, families", "A short ride or walk in.", 1.15]],
+  agra: [["Taj Ganj", "Budget guesthouses and hostels", "Sunrise at the Taj", "Walk to the Taj gates.", 0.85], ["Fatehabad Road", "Mid-range and large hotels", "Families, comfort", "A short ride to the Taj.", 1.15], ["Sadar Bazaar and Cantonment", "City hotels", "Food, train arrivals", "Near Agra Cantt station.", 1.0]],
+  lucknow: [["Hazratganj", "City hotels", "First visits, food", "Central; a ride to the Imambaras.", 1.1], ["Charbagh", "Station lodges and hotels", "One night between trains", "By the main station. Busy.", 0.85], ["Gomti Nagar", "Modern business hotels", "Comfort", "Well away from the old city sights.", 1.2]],
+  amritsar: [["Around the Golden Temple", "Guesthouses, hotels, pilgrim lodgings", "Nearly everyone", "Walk to the temple, Jallianwala Bagh and Partition Museum.", 1.0], ["Near the railway station", "Budget lodges and hotels", "Late or early trains", "A short ride to the temple.", 0.9], ["Ranjit Avenue", "Newer hotels", "Quiet comfort", "A ride of a few km to the old city.", 1.2]],
+  shimla: [["Mall Road and The Ridge", "Heritage and view hotels", "Short trips", "Walkable; cars are barred from the Mall.", 1.2], ["Near the bus stand and Lower Bazaar", "Budget lodges", "Value", "Uphill walk to the Ridge.", 0.9], ["Chhota Shimla and Kasumpti", "Guesthouses and homestays", "Quiet, anyone driving", "A few km from the Ridge.", 1.0]],
+  manali: [["Old Manali", "Guesthouses, hostels, cafe stays", "Backpackers, friends", "By Hadimba Temple.", 0.9], ["Mall Road and Aleo", "Hotels", "Families, late buses", "Near the bus stand.", 1.1], ["Vashisht", "Guesthouses near the springs", "Quiet and cheap", "Across the river, about 3 km.", 0.9]],
+  dharamshala: [["McLeod Ganj", "Hostels, guesthouses, hotels", "Most people", "Walk to the Tsuglagkhang and Namgyal.", 1.0], ["Dharamkot", "Backpacker rooms and homestays", "Long, slow stays, Triund walkers", "Uphill from McLeod Ganj, start of the Triund path.", 0.85], ["Lower Dharamshala", "Town hotels", "Bus arrivals", "A ride down from McLeod Ganj. Not handy for a short visit.", 1.0]],
+  leh: [["Changspa", "Guesthouses and hostels", "Backpackers", "Walk to Shanti Stupa.", 0.9], ["Fort Road and Main Bazaar", "Hotels", "First visits", "Walk to the market and Leh Palace. Rest a day here for the altitude.", 1.15], ["Upper Leh and Karzoo", "Family homestays", "Quiet", "A walk or short taxi to the bazaar.", 1.0]],
+  srinagar: [["Dal Lake houseboats", "Moored houseboats", "One memorable night", "Reached by shikara from the Boulevard ghats. Agree what is included first.", 1.2], ["Boulevard Road", "Lake-facing hotels", "Couples, families", "Handy for shikaras and the Mughal gardens.", 1.2], ["Rajbagh", "Guesthouses and city hotels", "Value, central", "Near the Jhelum, a ride to Dal.", 1.0]],
+  haridwar: [["Near Har ki Pauri", "Lodges, dharamshalas, hotels", "The aarti", "Walk to the ghat. Crowded on festival days.", 1.0], ["Station Road", "Budget hotels", "Late or early travel", "Near the station and bus stand.", 0.9]],
+  nainital: [["Mallital", "Hotels around the Mall's north end", "Most people", "Near Naina Devi and the ropeway.", 1.1], ["Tallital", "Budget hotels near the bus stand", "Bus arrivals, value", "At the south end of the lake.", 0.9], ["Ayarpatta hill", "Quieter heritage stays", "Couples", "Uphill from the lake, towards Tiffin Top.", 1.25]],
+  kolkata: [["Park Street and Esplanade", "Hotels of every kind", "First visits", "Central, near Victoria Memorial.", 1.15], ["Sudder Street", "Backpacker lodges", "Tight budgets", "A walk from Park Street.", 0.85], ["Salt Lake", "Business hotels", "Work trips, quiet", "Far from the old sights. Skip for a short visit.", 1.1]],
+  gangtok: [["MG Marg", "Hotels around the pedestrian street", "Short trips", "Walk to food and the market.", 1.15], ["Development Area", "Guesthouses and mid-range hotels", "Value", "A walk or short taxi to MG Marg.", 1.0], ["Tadong", "Cheaper town lodges", "Longer budget stays", "A few km below the centre.", 0.85]],
+  shillong: [["Police Bazaar", "Hotels and lodges", "Short trips, shared taxis", "Central and busy.", 1.0], ["Laitumkhrah", "Guesthouses and homestays", "Cafes, quieter nights", "A short ride from Police Bazaar.", 1.0]],
+  puri: [["Sea Beach Road", "Beach hotels", "Families", "Short ride to the temple.", 1.1], ["Chakratirtha Road", "Guesthouses and budget hotels", "Backpackers", "The quieter eastern end of the beach.", 0.9], ["Near Grand Road", "Pilgrim lodges", "Temple visits", "Walk to Jagannath Temple.", 0.9]],
+  kaziranga: [["Kohora", "Tourist lodges, homestays, resorts", "Most people", "By the central range safari gate.", 1.0], ["Bagori", "Homestays and small resorts", "Western range safaris", "Near the western gate. Check the park season before booking.", 1.0]],
+  bodhgaya: [["Around the Mahabodhi temple", "Guesthouses and hotels", "Most people", "Walk to the temple and monasteries.", 1.0], ["Monastery guesthouses", "Simple rooms run by monasteries", "Retreats and tight budgets", "Rules and curfews vary; ask first.", 0.8]],
+  khajuraho: [["Near the western temples", "Guesthouses and hotels", "Most people", "Walk to the main temple group and the evening show.", 1.0], ["Jain temple side", "Smaller stays near the eastern group", "Quiet", "A short ride from the western temples.", 0.9], ["Airport and Rajnagar road", "Larger hotels and resorts", "A splurge, anyone with a car", "A ride from the temples.", 1.2]],
+  mumbai: [["Colaba and Fort", "Old hotels and hostels", "First visits", "Walk to the Gateway and Elephanta ferry.", 1.2], ["Bandra", "Boutique stays and guesthouses", "Food and nights out", "About 15 km north of Colaba.", 1.2], ["Dadar", "Mid-range hotels and lodges", "Value, train links", "In between the two, by Siddhivinayak.", 0.85], ["Andheri", "Airport-side hotels", "Early flights", "Far from South Mumbai sights. Skip for a short visit.", 0.95]],
+  aurangabad: [["Aurangabad station area", "Budget and mid-range hotels", "Most people", "Base for both cave sites; Ellora about 30 km, Ajanta about 100 km.", 0.9], ["CIDCO and Jalna Road", "Business hotels", "Comfort", "Near the airport.", 1.2], ["Near Ellora", "A few small stays", "Seeing Ellora at opening", "Far from Ajanta.", 1.0]],
+  mahabaleshwar: [["Market area", "Hotels and lodges", "No car", "Walk to food and taxis.", 1.0], ["Old Mahabaleshwar and valley roads", "Resorts", "Couples, views", "Needs a vehicle.", 1.25], ["Panchgani", "Guesthouses and resorts", "A quieter base", "About 18 km away, near the strawberry farms.", 1.05]],
+  kutch: [["Bhuj town", "Hotels and guesthouses", "Value, a base for day trips", "About 80 km from the White Rann.", 0.8], ["Dhordo", "Tent city and resort huts", "A night on the White Rann", "Mostly in the winter festival season. Tents cost far more in peak weeks.", 1.6], ["Hodka", "Village mud-hut stays", "Craft villages, quiet", "Short drive from Dhordo.", 1.2]],
+  diu: [["Diu town", "Guesthouses and hotels", "Most people", "Walk to the fort and St Paul's.", 1.0], ["Nagoa beach", "Beach resorts and hotels", "Beach days", "Around 7 km from town.", 1.2]],
+  hyderabad: [["Abids and Nampally", "Budget and mid-range hotels", "Old city sights, trains", "Short ride to Charminar.", 0.9], ["Banjara Hills", "Upmarket hotels", "Comfort, food", "A ride to Golconda and the old city.", 1.3], ["Gachibowli and Hitech City", "Business hotels", "Work trips", "Far from Charminar. Skip for sightseeing.", 1.15]],
+  visakhapatnam: [["RK Beach and Beach Road", "Sea-facing hotels", "Most people", "By the submarine museum.", 1.1], ["Dwaraka Nagar", "City hotels and lodges", "Value, transport", "Near the main bus stand.", 0.9], ["Araku valley", "Hill stays", "A night after Borra caves", "About 115 km out. Not your base on a short trip.", 1.0]],
+  tirupati: [["Near the station and bus stand", "Lodges and hotels", "Short visits", "Buses up to Tirumala leave from here.", 1.0], ["Tirumala hill", "Temple trust rooms", "Early darshan", "Booked through the temple trust, TTD. Plan well ahead.", 0.8]],
+  ooty: [["Charing Cross and town centre", "Hotels and lodges", "No car", "Near the Botanical Gardens.", 1.0], ["Fern Hill", "Heritage and resort stays", "A splurge", "A short drive from town.", 1.3], ["Coonoor", "Guesthouses and homestays", "Quiet, the toy train", "About 19 km away. Better with two or more nights.", 1.1]],
+  kodaikanal: [["Near the lake", "Hotels", "Short trips", "Walk to Coaker's Walk and Bryant Park.", 1.15], ["Anna Salai and bus stand", "Budget lodges and hostels", "Value", "A walk to the lake.", 0.85], ["Vattakanal", "Backpacker homestays", "Friends, walkers", "Around 5 km out, near Dolphin's Nose.", 0.9]],
+  mahabalipuram: [["Othavadai Street", "Guesthouses and hostels", "Walkers, cafes", "Near the Shore Temple.", 0.9], ["East Coast Road", "Beach resorts", "Families, a splurge", "Needs a vehicle or auto.", 1.4]],
+  madurai: [["Around Meenakshi Temple", "Lodges and hotels", "Most people", "Walk to the temple and the palace.", 1.0], ["Station area (Town Hall Road)", "Budget hotels", "Late trains", "A short walk to the temple.", 0.85]],
+  rameswaram: [["Near the temple", "Lodges and hotels", "Most people", "Walk to the temple and Agnitheertham.", 1.0], ["Near the bus stand and station", "Budget lodges", "Late arrivals", "A short auto ride to the temple.", 0.9]],
+  kanyakumari: [["Near the ferry jetty", "Lodges and hotels", "Sunrise and the rock", "Walk to the ferry and temple.", 1.0], ["Station side of town", "Quieter hotels", "Families", "A short walk to the shore.", 0.95]],
+  coorg: [["Madikeri", "Town hotels and homestays", "No car", "Near Raja's Seat and Abbey Falls.", 0.9], ["Estate homestays around Madikeri", "Coffee estate homestays, often with meals", "Couples, families", "Needs your own vehicle.", 1.15], ["Kushalnagar", "Hotels and resorts", "Dubare and Bylakuppe", "About 30 km east of Madikeri.", 1.0]],
+  chikmagalur: [["Chikmagalur town", "Hotels and lodges", "No car, value", "Base for jeeps to the peaks.", 0.9], ["Estate homestays on the Mullayanagiri road", "Coffee estate stays", "Couples, groups", "Needs a vehicle.", 1.3]],
+  udupi: [["Near the Krishna Temple", "Lodges and hotels", "Temple visits", "Central.", 0.9], ["Malpe", "Beach stays and resorts", "Beach days", "About 6 km out, by the island ferry.", 1.2]],
+  alappuzha: [["Town and beach side", "Homestays and hostels", "Value", "Near the pier and bus stand.", 0.85], ["Punnamada", "Lakeside resorts", "A splurge", "By the houseboat jetty.", 1.3], ["Marari", "Beach homestays and resorts", "Slow beach days", "About 11 km north. Skip on a one-night visit.", 1.25]],
+  varkala: [["North Cliff", "Guesthouses, hostels, cliff cafes with rooms", "Most people", "Sea above the beach.", 1.1], ["South Cliff and Odayam", "Quieter homestays and resorts", "Couples", "A walk or auto to the busy stretch.", 1.1], ["Varkala town near the station", "Lodges", "Late trains", "About 3 km from the cliff.", 0.8]],
+  portblair: [["Aberdeen Bazaar and town", "Hotels and guesthouses", "Arrival and departure nights", "Near Cellular Jail and the jetty.", 1.0], ["Havelock (Swaraj Dweep)", "Beach resorts and huts", "Radhanagar beach", "A ferry away. Worth it with two or more nights.", 1.3], ["Neil (Shaheed Dweep)", "Small beach stays", "Quiet", "A ferry away. Skip on a short trip.", 1.1]]
+};
+
 const MODES = {
   bus: {
     key: "bus", label: "Bus", tag: "sleeper coach",
@@ -2017,6 +2095,11 @@ function hasRail(dests) {
   return dests.every((d) => d.rail !== false);
 }
 
+/* shoestring is a dorm bed each; the others are rooms for two, odd one out gets their own */
+function stayUnits(styleKey, people) {
+  return styleKey === "shoestring" ? people : Math.ceil(people / 2);
+}
+
 function buildPlan(input) {
   const dests = (input.destIds || [])
     .map((id) => DESTINATIONS.find((d) => d.id === id))
@@ -2030,6 +2113,7 @@ function buildPlan(input) {
   const mode = MODES[modeKey];
 
   if (!dests.length) return null;
+  if (!hasRoad(dests) && !hasAirport(dests)) return null;
 
   let days = clamp(input.days, 2, 21);
   if (days < dests.length) days = dests.length;
@@ -2038,6 +2122,8 @@ function buildPlan(input) {
   const transport = transportFor(dests, mode.key, people);
 
   let stay = 0, food = 0, local = 0, entries = 0, paidStops = 0, freeStops = 0;
+  const units = stayUnits(style.key, people);
+  const stays = [];
   const itinerary = [];
   const foodList = [];
   const extrasList = [];
@@ -2046,16 +2132,19 @@ function buildPlan(input) {
   dests.forEach((dest, di) => {
     const count = dayCounts[di];
     const nights = di === dests.length - 1 ? count - 1 : count;
-    stay += Math.max(0, nights) * dest.tier * style.stay;
-    food += count * dest.tier * style.food;
-    local += count * dest.tier * style.local;
+    const rate = dest.tier * style.stay;
+    const beds = Math.max(0, nights) * rate * units;
+    stays.push({ dest, nights: Math.max(0, nights), rate, cost: beds });
+    stay += beds;
+    food += count * dest.tier * style.food * people;
+    local += count * dest.tier * style.local * people;
 
     const { byDay, used } = scheduleDest(dest, count);
     byDay.forEach((places, pi) => {
       dayNumber += 1;
       const stops = places.map((p) => {
         if (p.rest) return p;
-        if (p.cost > 0) { entries += p.cost; paidStops += 1; } else { freeStops += 1; }
+        if (p.cost > 0) { entries += p.cost * people; paidStops += 1; } else { freeStops += 1; }
         return p;
       });
       const leg = pi === 0 && di > 0 ? transport.legs[di] : null;
@@ -2066,8 +2155,10 @@ function buildPlan(input) {
     if (extras.length) extrasList.push({ dest, places: extras });
   });
 
-  const subtotal = transport.total + stay + food + local + entries;
-  const buffer = subtotal * BUFFER_RATE;
+  /* whole rupees, so the breakdown adds up to the total exactly */
+  const fare = Math.round(transport.total);
+  const subtotal = fare + stay + food + local + entries;
+  const buffer = Math.round(subtotal * BUFFER_RATE);
   const total = subtotal + buffer;
   const perPerson = total / people;
 
@@ -2106,7 +2197,7 @@ function buildPlan(input) {
   if (entries > 0) {
     savings.push({
       label: "Skip the paid entries",
-      amount: entries,
+      amount: entries / people,
       detail: `${freeStops} of your ${freeStops + paidStops} stops are free. The ${paidStops} ticketed ones cost this much per person.`
     });
   }
@@ -2119,14 +2210,15 @@ function buildPlan(input) {
     });
   }
   savings.sort((a, b) => b.amount - a.amount);
+  const worthIt = savings.filter((x) => x.amount >= 1);
 
   return {
-    dests, people, days, nights: Math.max(1, days - 1), style, mode,
+    dests, people, days, nights: Math.max(1, days - 1), style, mode, units, stays,
     dayCounts, transport, comparisons, itinerary, foodList, extrasList,
     outbound: transport.legs[0], inbound: transport.legs[transport.legs.length - 1],
-    costs: { transport: transport.total, stay, food, local, entries, buffer, subtotal, total, perPerson },
+    costs: { transport: fare, stay, food, local, entries, buffer, subtotal, total, perPerson },
     counts: { paidStops, freeStops },
-    savings: savings.slice(0, 3)
+    savings: worthIt.slice(0, 3)
   };
 }
 
@@ -2592,6 +2684,45 @@ if (typeof module !== "undefined") {
     return n > 0 ? inr(n) : "free";
   }
 
+  var stayOpen = false;
+
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  function bedsLabel(plan) {
+    var what = plan.style.key === "shoestring" ? plural(plan.units, "dorm bed") : plural(plan.units, "room");
+    return "Beds: " + what + ", " + plural(plan.nights, "night");
+  }
+
+  function band(x) {
+    var r = function (v) { return Math.round(v / 50) * 50; };
+    return "\u20B9" + r(x * 0.8).toLocaleString("en-IN") + " to " + r(x * 1.2).toLocaleString("en-IN");
+  }
+
+  function stayHtml(plan) {
+    var unit = plan.style.key === "shoestring" ? "dorm bed" : "room";
+    var intro = '<p class="stay-intro">Areas to search, not particular hotels. Price bands are per night, our 2026 estimates around the budget\u2019s own rate, not quotes or availability. Shoestring is per dorm bed (not every area has dorms), Balanced and Comfy per room for two.</p>';
+    return intro + plan.stays.map(function (st) {
+      var sum = st.nights
+        ? plural(st.nights, "night") + " \u00D7 " + plural(plan.units, unit) + " \u00D7 " + inr(st.rate) + " = <b>" + inr(st.cost) + "</b>"
+        : "No night counted here: you head home the same day.";
+      var areas = (STAYS[st.dest.id] || []).map(function (a) {
+        var f = a[4];
+        var flag = f * 0.8 > 1 ? "Usually above the budget figure" : (f * 1.2 < 1 ? "Usually below the budget figure" : "");
+        var bands = Object.keys(STYLES).map(function (key) {
+          return '<span class="stay-band' + (key === plan.style.key ? " on" : "") + '"><i>' + STYLES[key].label + "</i>" + band(st.dest.tier * STYLES[key].stay * f) + "</span>";
+        }).join("");
+        return '<div class="stay-area"><p class="stay-name">' + a[0] + "</p>" +
+          '<p class="stay-text">' + a[1] + ". Suits: " + a[2].charAt(0).toLowerCase() + a[2].slice(1) + ". " + a[3] + "</p>" +
+          '<div class="stay-bands">' + bands + "</div>" +
+          (flag ? '<p class="stay-flag">' + flag + "</p>" : "") + "</div>";
+      }).join("");
+      var thin = st.dest.coverage === "thin"
+        ? '<p class="coverage-note">Lighter detail: brief area notes for ' + st.dest.name + ". Check them before you book.</p>"
+        : "";
+      return '<div class="stay-dest"><p class="food-place">' + st.dest.name + '</p><p class="stay-sum">' + sum + "</p>" + thin + areas + "</div>";
+    }).join("");
+  }
+
   function render(plan) {
     var c = plan.costs;
     var days = plan.itinerary;
@@ -2603,7 +2734,7 @@ if (typeof module !== "undefined") {
 
     var segments = [
       { key: "transport", label: "Getting there and back", value: c.transport, color: "#f2a33c" },
-      { key: "stay", label: "Beds, " + plan.nights + " night" + (plan.nights === 1 ? "" : "s"), value: c.stay, color: "#22304b" },
+      { key: "stay", label: bedsLabel(plan), value: c.stay, color: "#22304b" },
       { key: "food", label: "Food", value: c.food, color: "#c1442b" },
       { key: "local", label: "Autos, buses, scooters", value: c.local, color: "#1f6b57" },
       { key: "entries", label: "Tickets and entries", value: c.entries, color: "#8b8073" },
@@ -2612,10 +2743,13 @@ if (typeof module !== "undefined") {
 
     var legend = segments.map(function (s) {
       var pct = c.subtotal > 0 ? (s.value / c.total) * 100 : 0;
-      return "<li><span class='sw' style='background:" + s.color + "'></span>" +
-        "<span class='lbl'>" + s.label + "</span>" +
+      var cells = "<span class='sw' style='background:" + s.color + "'></span>" +
+        "<span class='lbl'>" + s.label + (s.key === "stay" ? "<span class='stay-cue'>Where to stay</span>" : "") + "</span>" +
         "<span class='amt'>" + inr(s.value) + "</span>" +
-        "<span class='pct'>" + Math.round(pct) + "%</span></li>";
+        "<span class='pct'>" + Math.round(pct) + "%</span>";
+      if (s.key !== "stay") return "<li>" + cells + "</li>";
+      return "<li class='stay-line'><button type='button' class='stay-btn' id='stayBtn' aria-expanded='" + stayOpen + "' aria-controls='stayPanel'>" + cells + "</button>" +
+        "<div class='stay-panel' id='stayPanel'" + (stayOpen ? "" : " hidden") + ">" + stayHtml(plan) + "</div></li>";
     }).join("");
 
     var bar = segments.map(function (s) {
@@ -2725,6 +2859,11 @@ if (typeof module !== "undefined") {
         '<button class="reset" type="button" id="resetBtn">Start over</button></section>';
 
     $("#resetBtn").addEventListener("click", reset);
+    $("#stayBtn").addEventListener("click", function () {
+      stayOpen = !stayOpen;
+      this.setAttribute("aria-expanded", String(stayOpen));
+      $("#stayPanel").hidden = !stayOpen;
+    });
     el.result.hidden = false;
     el.result.classList.remove("reveal");
     void el.result.offsetWidth;
@@ -2734,7 +2873,12 @@ if (typeof module !== "undefined") {
   function update(scroll) {
     if (!state.destIds.length) return;
     var plan = buildPlan(state);
-    if (!plan) return;
+    if (!plan) {
+      el.result.hidden = true;
+      el.result.innerHTML = "";
+      warn(islandDest().name + " needs a flight and " + noAirDest().name + " has no airport, so plan them as two separate trips.");
+      return;
+    }
     lastPlan = plan;
     render(plan);
     writeUrl();

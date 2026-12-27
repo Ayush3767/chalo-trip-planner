@@ -12,6 +12,7 @@ Pick up to three places, how you are getting there, how many of you and how long
 - Bus, train, flight or car, priced return from Bengaluru
 - Flight is disabled for towns with no airport, and says which airport is nearest
 - A real budget engine: road distance from coordinates, per person or per vehicle for car, stay and food rates by city tier and travel style, a 7% buffer
+- Where to stay: named areas with price bands, opened from the beds line
 - A cost breakdown, a four way transport comparison, and three computed ways to spend less
 - Every plan is a shareable link, since the whole state lives in the URL
 
@@ -21,10 +22,11 @@ Pick up to three places, how you are getting there, how many of you and how long
 distance  = haversine(origin, place) x 1.3 (road factor)
 transport = fare per km x distance x people, return, with a floor per leg
             car is priced per vehicle, then split across the group
-stay      = nights x city tier x style rate
-food      = days x city tier x style rate
-local     = days x city tier x style rate (autos, buses, scooters)
-entries   = ticket prices of the places actually in the plan
+stay      = nights x city tier x style rate x beds or rooms
+            shoestring: a dorm bed each. balanced and comfy: rooms for two
+food      = days x city tier x style rate x people
+local     = days x city tier x style rate x people (autos, buses, scooters)
+entries   = ticket prices of the places in the plan x people
 buffer    = 7% of the lot
 ```
 
