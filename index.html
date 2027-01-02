@@ -1592,14 +1592,33 @@ if (typeof module !== "undefined") {
     return state.vehicles[kind];
   }
 
+  /* Not listed and nothing typed: no figure to price on, so no price at all */
+  function vehMissing() {
+    var kind = currentKind();
+    if (!kind) return false;
+    var v = state.vehicles[kind];
+    if (!v || v.make !== "__other") return false;
+    return kind === "car" && state.fuel === "ev" ? !(v.range > 0) : !(v.kmpl > 0);
+  }
+
+  function vehStrictNote(kind) {
+    if (kind === "car" && state.fuel === "ev") {
+      return "<b>No range yet, so nothing is priced.</b> Put your electric car's own real range in the box, in km: the claimed figure on a full battery, or what it actually does. Stops are planned on 75% of it, at about \u20B9" + EV.rate + " a unit.";
+    }
+    return "<b>No mileage yet, so nothing is priced.</b> Put your " + (kind === "bike" ? "bike's" : "car's") +
+      " own mileage in the box and the trip prices itself: kilometres since the last full tank divided by the litres it took.";
+  }
+
   function vehNoteHtml(kind, v) {
     var what = kind === "car" ? "car" : "bike";
     var tip = "Your own figure is the one that counts: kilometres since the last full tank divided by the litres it took.";
-    if (kind === "car" && state.fuel === "ev" && v.make === "__other") {
-      return "Put your electric car's own real range in the box, in km. Range is the claimed figure on a full battery, and stops are planned on 75% of it, with charging at about \u20B9" + EV.rate + " a unit.";
-    }
     if (v.make === "__other") {
-      return "Put your " + what + "'s own mileage in the box. " + tip;
+      var evOther = kind === "car" && state.fuel === "ev";
+      var has = evOther ? v.range > 0 : v.kmpl > 0;
+      if (!has) return vehStrictNote(kind);
+      return evOther
+        ? "Priced on your own " + v.range + " km of range, with stops on 75% of it. Change the box and it reprices."
+        : "Priced on your own " + v.kmpl + " km/l. Change the box and it reprices.";
     }
     if (kind === "car" && state.fuel === "ev") {
       var evTip = "Range is the claimed figure on a full battery. Stops are planned on 75% of it and charging is priced at about \u20B9" + EV.rate + " a unit.";
@@ -2119,6 +2138,13 @@ if (typeof module !== "undefined") {
 
   function update(scroll) {
     if (!state.destIds.length) return;
+    if (vehMissing()) {
+      var vv = vehPick();
+      el.result.hidden = true;
+      el.result.innerHTML = "";
+      if (vv) el.vehNote.innerHTML = vehStrictNote(currentKind());
+      return;
+    }
     var plan = buildPlan(state);
     if (!plan) {
       el.result.hidden = true;
@@ -2199,6 +2225,11 @@ if (typeof module !== "undefined") {
     e.preventDefault();
     if (!state.destIds.length) {
       warn("Pick at least one place first.");
+      return;
+    }
+    if (vehMissing()) {
+      warn(currentKind() === "car" && state.fuel === "ev" ? "Type your car's range first." : "Type your mileage first.");
+      el.vehKmpl.focus();
       return;
     }
     update(true);
