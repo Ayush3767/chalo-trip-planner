@@ -214,7 +214,8 @@ h1 .hl {
 .coverage-note { margin: 5px 0 0; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: var(--ink3); }
 
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-@media (min-width: 400px) { .modes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 360px) { .modes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } }
+@media (min-width: 360px) { .mode { padding: 9px 2px 8px; font-size: 11.5px; } }
 .mode {
   cursor: pointer; border: 1px solid var(--line); border-radius: 11px; background: transparent;
   padding: 9px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -227,6 +228,57 @@ h1 .hl {
 .mode[disabled] { opacity: 0.38; cursor: not-allowed; text-decoration: line-through; text-decoration-thickness: 1px; }
 .mode-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--chilli); }
 .mode-hint:empty { display: none; }
+
+/* the vehicle you actually own, for the fuel maths */
+.vehicle { margin-top: 12px; padding: 11px 11px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.vehicle[hidden] { display: none; }
+.vehicle .step-label { margin: 0 0 9px; }
+.veh-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 0.6fr); gap: 6px; }
+@media (max-width: 460px) {
+  .veh-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); }
+  .veh-field:first-child { grid-column: 1 / -1; }
+}
+.veh-field { display: block; min-width: 0; }
+.veh-field > span {
+  display: block; margin: 0 0 4px; font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3);
+}
+.veh-field select {
+  width: 100%; padding: 8px 20px 8px 8px; border: 1px solid var(--line); border-radius: 9px;
+  background-color: var(--card); color: var(--ink); font-family: var(--sans); font-size: 12.5px;
+  line-height: 1.2; text-overflow: ellipsis; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b8073' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 7px center; background-size: 9px 6px;
+}
+.veh-field select:focus { outline: none; border-color: var(--ink2); box-shadow: 0 0 0 3px rgba(242, 163, 60, 0.2); }
+.veh-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--ink2); }
+.veh-note b { color: var(--ink); font-weight: 600; }
+.veh-mileage { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; }
+.veh-mileage > span {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink3);
+}
+.veh-mileage input {
+  width: 72px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--card); color: var(--ink); font-family: var(--mono); font-size: 13px;
+  -webkit-appearance: none; appearance: none;
+}
+.veh-mileage input:focus { outline: none; border-color: var(--ink2); box-shadow: 0 0 0 3px rgba(242, 163, 60, 0.2); }
+.veh-mileage .unit { font-size: 12px; color: var(--ink2); }
+.veh-riders { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 9px 0 0; }
+.veh-riders[hidden] { display: none; }
+.veh-riders > span {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink3); margin-right: 2px;
+}
+.veh-riders button {
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+  color: var(--ink); font-family: var(--sans); font-size: 12px; line-height: 1.1; cursor: pointer;
+}
+.veh-riders button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.veh-riders button[disabled] { opacity: 0.38; cursor: not-allowed; }
+.leg-warn { margin: 5px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--chilli); }
 
 .steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 360px) { .steppers { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
@@ -529,14 +581,14 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
         <p class="lede">Pick where you want to go, how you are getting there and how many of you there are. Chalo works out the days, the food worth eating, and the whole bill, before you book anything.</p>
         <ul class="hero-facts">
           <li><span id="placeCount">52</span> places</li>
-          <li>4 ways to travel</li>
+          <li>5 ways to travel</li>
           <li>Prices in ₹</li>
           <li>No sign up</li>
         </ul>
         <span class="stamp">Budget first · India · 2026</span>
         <ol class="how">
           <li><span class="n">01</span><div><b>Pick the places</b><p>Every state and union territory, from Hampi to Tawang. Search for any of them.</p></div></li>
-          <li><span class="n">02</span><div><b>Price the travel</b><p>Bus, train, flight or car, both ways, split across the group.</p></div></li>
+          <li><span class="n">02</span><div><b>Price the travel</b><p>Bus, train, flight, car or your own bike, both ways, split across the group.</p></div></li>
           <li><span class="n">03</span><div><b>Read the bill</b><p>Days, food and a 7% buffer, before you book anything.</p></div></li>
         </ol>
       </div>
@@ -568,6 +620,21 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
           <p class="step-label"><span><b>02</b> &nbsp;How you get there</span></p>
           <div class="modes" id="modes" role="group" aria-label="Mode of transport"></div>
           <p class="mode-hint" id="modeHint" aria-live="polite"></p>
+          <div class="vehicle" id="vehicle" hidden>
+            <p class="step-label"><span id="vehTitle">Your car</span><span class="step-hint">for the fuel</span></p>
+            <div class="veh-grid">
+              <label class="veh-field"><span>Company</span><select id="vehMake" aria-label="Vehicle company"></select></label>
+              <label class="veh-field"><span>Model</span><select id="vehModel" aria-label="Vehicle model"></select></label>
+              <label class="veh-field"><span>Year</span><select id="vehYear" aria-label="Model year"></select></label>
+            </div>
+            <p class="veh-note" id="vehNote"></p>
+            <label class="veh-mileage"><span>Your mileage</span><input id="vehKmpl" type="number" inputmode="decimal" min="5" max="150" step="0.1" aria-label="Your vehicle's mileage in kilometres to the litre"><span class="unit">km/l</span></label>
+            <div class="veh-riders" id="vehRiders" role="group" aria-label="How many ride each bike" hidden>
+              <span>Riders</span>
+              <button type="button" data-riders="1" aria-pressed="true">1 each</button>
+              <button type="button" data-riders="2" aria-pressed="false">2 on one bike</button>
+            </div>
+          </div>
         </div>
 
         <div class="step">
@@ -599,7 +666,7 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
 
         <button class="go" type="submit">Plan my trip <span class="arrow" aria-hidden="true">→</span></button>
         <p class="warn" id="warn" role="status" aria-live="polite"></p>
-        <p class="ticket-foot">Nothing is booked. Train and car fares are calculated, bus and flight are estimates.</p>
+        <p class="ticket-foot">Nothing is booked. Train, car and bike costs are calculated, bus and flight are estimates.</p>
       </form>
     </div>
   </section>
@@ -634,6 +701,10 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
   car: {
     key: "car", label: "Car", tag: "fuel and tolls, split", speed: 48, pad: 0,
     note: "Your own car, fuel and tolls divided across the group"
+  },
+  bike: {
+    key: "bike", label: "Bike", tag: "your own, fuel only", speed: 45, pad: 0,
+    note: "Your own motorcycle or scooter: fuel only, and no tolls on a two-wheeler"
   }
 };
 
@@ -642,7 +713,10 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
    air fares three weeks out. */
 const BUS = { low: 1.4, typ: 1.9, high: 2.9, min: 100 };
 const FLIGHT = { base: 1700, low: 2.4, high: 3.8, floor: 2300 };
+/* Fallbacks for when nobody has said what they drive yet. A bike carries two,
+   so a group of three or more needs more than one of them. */
 const CAR = { mileage: 15, tollPerKm: 1.05 };
+const BIKE = { mileage: 45, tollPerKm: 0, seats: 2, pillion: 0.88 };
 
 /* Mail/Express basic fare by distance, from the table in force on 26 December
    2025. sl is sleeper, ac is AC 3-tier, which carries a 300 km class minimum. */
@@ -728,13 +802,29 @@ function railFare(km, cls) {
   return Math.ceil(total / 5) * 5;
 }
 
-function legCost(modeKey, km, people, from, to) {
-  if (modeKey === "car") {
+/* the mileage that applies: the picked vehicle's claim, else a typical figure */
+function vehicleFor(modeKey, vehicles) {
+  const v = (vehicles && vehicles[modeKey]) || null;
+  const kmpl = v && v.kmpl > 0 ? v.kmpl : (modeKey === "bike" ? BIKE.mileage : CAR.mileage);
+  return { kmpl, label: v && v.label ? v.label : null, chosen: !!(v && v.kmpl > 0), own: !!(v && v.own) };
+}
+
+function legCost(modeKey, km, people, from, to, vehicles, riders) {
+  if (modeKey === "car" || modeKey === "bike") {
+    const veh = vehicleFor(modeKey, vehicles);
     const fuel = ((fuelPrice(from) + fuelPrice(to)) / 2);
-    const fuelCost = (km.road / CAR.mileage) * fuel;
-    const tolls = km.road * CAR.tollPerKm;
+    /* one each or two on one: a pillion costs about 12% more fuel */
+    const twoUp = modeKey === "bike" && riders === 2;
+    const units = modeKey === "bike" ? Math.ceil(people / (twoUp ? BIKE.seats : 1)) : 1;
+    const kmpl = twoUp ? veh.kmpl * BIKE.pillion : veh.kmpl;
+    const fuelCost = (km.road / kmpl) * fuel * units;
+    const tolls = modeKey === "bike" ? 0 : km.road * CAR.tollPerKm;
     const total = fuelCost + tolls;
-    return { total, perPerson: total / people, low: total, high: total, fuel: fuelCost, tolls, fuelPrice: fuel };
+    return {
+      total, perPerson: total / people, low: total, high: total,
+      fuel: fuelCost, tolls, fuelPrice: fuel,
+      kmpl, kmplBase: veh.kmpl, kmplOwn: veh.own, twoUp, units, vehicle: veh.label
+    };
   }
   if (modeKey === "train") {
     const one = railFare(km.rail, "sl");
@@ -755,10 +845,11 @@ function legCost(modeKey, km, people, from, to) {
 
 function legMinutes(modeKey, km, from, to) {
   const m = MODES[modeKey];
-  if (modeKey === "car") {
+  if (modeKey === "car" || modeKey === "bike") {
     const t = roadMinutes(from, to);
-    /* the mapped time is a free-flowing estimate; Indian roads run slower */
-    if (t !== null) return Math.round(t * 1.45) + 15;
+    /* the mapped time is a free-flowing estimate; Indian roads run slower,
+       and a bike stops more often than a car */
+    if (t !== null) return Math.round(t * (modeKey === "bike" ? 1.8 : 1.45)) + (modeKey === "bike" ? 30 : 15);
   }
   const distance = modeKey === "flight" ? km.air : modeKey === "train" ? km.rail : km.road;
   return Math.round((distance / m.speed) * 60) + m.pad;
@@ -811,22 +902,25 @@ function scheduleDest(dest, dayCount) {
   return { byDay, used };
 }
 
-function buildLegs(dests, modeKey, people) {
+function buildLegs(dests, modeKey, people, vehicles, riders) {
   const stops = [ORIGIN, ...dests];
   const legs = [];
   for (let i = 0; i < stops.length; i++) {
     const from = stops[i];
     const to = stops[(i + 1) % stops.length];
     const km = legDistance(from, to);
-    const cost = legCost(modeKey, km, people, from, to);
+    const cost = legCost(modeKey, km, people, from, to, vehicles, riders);
     const shown = modeKey === "flight" ? Math.round(km.air) : modeKey === "train" ? Math.round(km.rail) : Math.round(km.road);
-    const via = modeKey !== "car" ? null : from === ORIGIN ? ROAD_VIA[to.id] : to === ORIGIN ? ROAD_VIA[from.id] : null;
+    const via = modeKey !== "car" && modeKey !== "bike" ? null
+      : from === ORIGIN ? ROAD_VIA[to.id] : to === ORIGIN ? ROAD_VIA[from.id] : null;
     legs.push({
       from: from.name, to: to.name, fromCode: from.code, toCode: to.code,
       fromLat: from.lat, fromLon: from.lon, toLat: to.lat, toLon: to.lon,
       km: shown, minutes: legMinutes(modeKey, km, from, to),
       total: cost.total, perPerson: cost.perPerson, low: cost.low, high: cost.high,
       fuel: cost.fuel, tolls: cost.tolls, fuelPrice: cost.fuelPrice, ac: cost.ac,
+      kmpl: cost.kmpl, kmplBase: cost.kmplBase, kmplOwn: cost.kmplOwn, twoUp: cost.twoUp,
+      units: cost.units, vehicle: cost.vehicle,
       via: via && via.length ? via.join(", ") : null,
       mode: modeKey
     });
@@ -834,8 +928,8 @@ function buildLegs(dests, modeKey, people) {
   return legs;
 }
 
-function transportFor(dests, modeKey, people) {
-  const legs = buildLegs(dests, modeKey, people);
+function transportFor(dests, modeKey, people, vehicles, riders) {
+  const legs = buildLegs(dests, modeKey, people, vehicles, riders);
   const sum = (f) => legs.reduce((s, l) => s + (f(l) || 0), 0);
   return {
     legs,
@@ -851,9 +945,19 @@ function transportFor(dests, modeKey, people) {
 }
 
 /* one line under each mode saying where its number comes from */
-function fareBasis(key, t, people) {
+function fareBasis(key, t, people, vehicles, riders) {
   if (key === "train") return "Sleeper, from the railway fare table of 26 Dec 2025. 3AC for the same trip " + inr(t.ac) + " a head.";
-  if (key === "car") return "Petrol at the state rate, " + inr(t.fuel) + " of it, plus " + inr(t.tolls) + " of tolls, split across " + people + ".";
+  if (key === "car" || key === "bike") {
+    const veh = vehicleFor(key, vehicles);
+    const what = (veh.label ? veh.label : (key === "bike" ? "a typical bike" : "a typical car")) + (veh.own ? ", your own figure" : "");
+    const twoUp = key === "bike" && riders === 2;
+    const units = key === "bike" ? Math.ceil(people / (twoUp ? BIKE.seats : 1)) : 1;
+    const kmpl = twoUp ? veh.kmpl * BIKE.pillion : veh.kmpl;
+    const pillion = twoUp ? ". Two up, so 12% more fuel than the " + veh.kmpl + " km/l figure" : "";
+    return inr(t.fuel) + " of fuel at " + Math.round(kmpl * 10) / 10 + " km/l (" + what + ")" +
+      (units > 1 ? ", " + units + " bikes" : "") + pillion +
+      (key === "bike" ? ". No tolls: two-wheelers do not pay them." : ", plus " + inr(t.tolls) + " of tolls, split across " + people + ".");
+  }
   if (key === "bus") return "Estimate, " + inr(t.low) + " to " + inr(t.high) + " a head. Not a live fare.";
   return "Estimate, " + inr(t.low) + " to " + inr(t.high) + " a head, economy three weeks out.";
 }
@@ -880,6 +984,8 @@ function buildPlan(input) {
     .map((id) => DESTINATIONS.find((d) => d.id === id))
     .filter(Boolean);
   const people = clamp(input.people, 1, 12);
+  const vehicles = input.vehicles || {};
+  const riders = input.riders === 2 ? 2 : 1;
   const style = STYLES[input.style] || STYLES.balanced;
   let modeKey = MODES[input.mode] ? input.mode : "train";
   if (modeKey === "flight" && !hasAirport(dests)) modeKey = "train";
@@ -894,7 +1000,7 @@ function buildPlan(input) {
   if (days < dests.length) days = dests.length;
 
   const dayCounts = allocateDays(dests, days);
-  const transport = transportFor(dests, mode.key, people);
+  const transport = transportFor(dests, mode.key, people, vehicles, riders);
 
   let stay = 0, food = 0, local = 0, entries = 0, paidStops = 0, freeStops = 0;
   const units = stayUnits(style.key, people);
@@ -912,7 +1018,8 @@ function buildPlan(input) {
     stays.push({ dest, nights: Math.max(0, nights), rate, cost: beds });
     stay += beds;
     food += count * dest.tier * style.food * people;
-    local += count * dest.tier * style.local * people;
+    /* on your own bike or car there are no autos, buses or scooters to pay for */
+    if (mode.key !== "car" && mode.key !== "bike") local += count * dest.tier * style.local * people;
 
     const { byDay, used } = scheduleDest(dest, count);
     byDay.forEach((places, pi) => {
@@ -940,12 +1047,12 @@ function buildPlan(input) {
   const comparisons = Object.keys(MODES)
     .filter((key) => (key !== "flight" || hasAirport(dests)) && (key === "flight" || hasRoad(dests)) && (key !== "train" || hasRail(dests)))
     .map((key) => {
-      const t = transportFor(dests, key, people);
+      const t = transportFor(dests, key, people, vehicles, riders);
       return {
         mode: MODES[key], total: t.total, perPerson: t.perPerson,
         low: t.low, high: t.high, ac: t.ac, fuel: t.fuel, tolls: t.tolls,
         minutes: t.minutes, chosen: key === mode.key,
-        basis: fareBasis(key, t, people)
+        basis: fareBasis(key, t, people, vehicles, riders)
       };
     })
     .sort((a, b) => a.perPerson - b.perPerson);
@@ -978,7 +1085,7 @@ function buildPlan(input) {
       detail: `${freeStops} of your ${freeStops + paidStops} stops are free. The ${paidStops} ticketed ${paidStops === 1 ? "one costs" : "ones cost"} this much per person.`
     });
   }
-  if (mode.key === "car" && people < 12) {
+  if ((mode.key === "car" || mode.key === "bike") && people < 12) {
     const more = buildPlan({ ...input, people: people + 1 });
     savings.push({
       label: "Add one more person",
@@ -990,7 +1097,7 @@ function buildPlan(input) {
   const worthIt = savings.filter((x) => x.amount >= 1);
 
   return {
-    dests, people, days, nights: Math.max(1, days - 1), style, mode, units, stays,
+    dests, people, days, nights: Math.max(1, days - 1), style, mode, units, stays, vehicles, riders,
     dayCounts, transport, comparisons, itinerary, foodList, extrasList,
     outbound: transport.legs[0], inbound: transport.legs[transport.legs.length - 1],
     costs: { transport: fare, stay, food, local, entries, buffer, subtotal, total, perPerson },
@@ -1012,7 +1119,7 @@ function inr(n) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { MODES, STYLES, buildPlan, buildLegs, transportFor, haversine, formatDuration, inr, clamp, hasAirport };
+  module.exports = { MODES, STYLES, CAR, BIKE, VEHICLES, buildPlan, buildLegs, transportFor, fareBasis, vehicleFor, haversine, formatDuration, inr, clamp, hasAirport };
 }
 
 /* Chalo - app shell: form state, rendering, shareable URLs. */
@@ -1025,10 +1132,11 @@ if (typeof module !== "undefined") {
     bus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2.5"/><path d="M4 10.5h16"/><path d="M7.5 19.5V16M16.5 19.5V16"/><path d="M8 13.5h.01M16 13.5h.01"/></svg>',
     train: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10.5h14"/><path d="M9 16.5l-2 4M15 16.5l2 4"/><path d="M9.5 13.5h.01M14.5 13.5h.01"/></svg>',
     flight: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5L11 13"/><path d="M21.5 2.5l-7 19-3.5-8.5L2.5 9.5l19-7z"/></svg>',
-    car: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.5l1.8-4.7A2 2 0 017.2 7.5h9.6a2 2 0 011.9 1.3l1.8 4.7"/><path d="M3.5 13.5h17v4.5h-17z"/><circle cx="7.5" cy="18.5" r="1.1"/><circle cx="16.5" cy="18.5" r="1.1"/></svg>'
+    car: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.5l1.8-4.7A2 2 0 017.2 7.5h9.6a2 2 0 011.9 1.3l1.8 4.7"/><path d="M3.5 13.5h17v4.5h-17z"/><circle cx="7.5" cy="18.5" r="1.1"/><circle cx="16.5" cy="18.5" r="1.1"/></svg>',
+    bike: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.6" cy="16.8" r="3.3"/><circle cx="18.4" cy="16.8" r="3.3"/><path d="M5.6 16.8l3.6-6.3h5.3l-1.9 6.3"/><path d="M13.2 10.5L12 7.6h3.1"/><path d="M9.2 10.5V8.2h2.6"/></svg>'
   };
 
-  var state = { destIds: [], mode: "train", people: 2, days: 3, style: "balanced" };
+  var state = { destIds: [], mode: "train", people: 2, days: 3, style: "balanced", riders: 1, vehicles: { car: null, bike: null } };
   var lastPlan = null;
   var warnTimer = null;
 
@@ -1052,6 +1160,14 @@ if (typeof module !== "undefined") {
     form: $("#planner"),
     warn: $("#warn"),
     modeHint: $("#modeHint"),
+    vehicle: $("#vehicle"),
+    vehTitle: $("#vehTitle"),
+    vehMake: $("#vehMake"),
+    vehModel: $("#vehModel"),
+    vehYear: $("#vehYear"),
+    vehNote: $("#vehNote"),
+    vehRiders: $("#vehRiders"),
+    vehKmpl: $("#vehKmpl"),
     result: $("#result")
   };
 
@@ -1354,6 +1470,191 @@ if (typeof module !== "undefined") {
       if (btn.disabled) return;
       state.mode = btn.getAttribute("data-mode");
       syncForm();
+      paintVehicle();
+      update();
+    });
+  }
+
+  /* ---------- your vehicle ---------- */
+
+  var THIS_YEAR = new Date().getFullYear();
+  var paintedKind = null;
+
+  function vehRows(kind) { return (typeof VEHICLES !== "undefined" && VEHICLES[kind]) || []; }
+
+  function vehMakes(kind) {
+    var out = [];
+    vehRows(kind).forEach(function (r) { if (out.indexOf(r.make) < 0) out.push(r.make); });
+    return out;
+  }
+
+  function vehModels(kind, make) {
+    var out = [];
+    vehRows(kind).forEach(function (r) { if (r.make === make && out.indexOf(r.model) < 0) out.push(r.model); });
+    return out;
+  }
+
+  function vehYears(kind, make, model) {
+    var years = [];
+    vehRows(kind).forEach(function (r) {
+      if (r.make !== make || r.model !== model) return;
+      var last = r.to ? r.to - 1 : THIS_YEAR;
+      for (var y = r.from; y <= last; y++) if (years.indexOf(y) < 0) years.push(y);
+    });
+    return years.sort(function (a, b) { return b - a; });
+  }
+
+  /* the claimed figure for that model and year; older than every row we know,
+     the oldest claim still shows, flagged as not the same car */
+  function vehClaim(kind, make, model, year) {
+    var rows = vehRows(kind).filter(function (r) { return r.make === make && r.model === model; });
+    if (!rows.length) return null;
+    var hit = rows.filter(function (r) { return year >= r.from && (!r.to || year < r.to); })[0];
+    if (hit) return { kmpl: hit.kmpl, exact: true };
+    var old = rows.slice().sort(function (a, b) { return a.from - b.from; })[0];
+    return { kmpl: old.kmpl, exact: false };
+  }
+
+  function currentKind() {
+    return state.mode === "car" || state.mode === "bike" ? state.mode : null;
+  }
+
+  function vehPick() {
+    var kind = currentKind();
+    if (!kind) return null;
+    if (!state.vehicles[kind]) state.vehicles[kind] = { make: "", model: "", year: "", kmpl: null, own: false, label: "" };
+    return state.vehicles[kind];
+  }
+
+  function vehNoteHtml(kind, v) {
+    var what = kind === "car" ? "car" : "bike";
+    var tip = "Your own figure is the one that counts: kilometres since the last full tank divided by the litres it took.";
+    if (v.make === "__other") {
+      return "Put your " + what + "'s own mileage in the box. " + tip;
+    }
+    if (!v.make) {
+      return "Pick your " + what + " and the box fills with the mileage the company claims. Change it to what your " +
+        what + " actually returns and the fuel cost is priced on that. Until you pick, it assumes a typical " +
+        (kind === "bike" ? "45" : "15") + " km/l.";
+    }
+    if (!v.model || !v.year) return "Now the model and the year.";
+    var claim = vehClaim(kind, v.make, v.model, +v.year);
+    if (!claim) return "";
+    var name = "<b>" + esc(v.make + " " + v.model + " " + v.year) + "</b>";
+    var pillion = kind === "bike" && state.riders === 2
+      ? " Two of you on it, so the fuel is worked out at " + (Math.round(claim.kmpl * BIKE.pillion * 10) / 10) + " km/l, about 12% worse."
+      : "";
+    if (v.own && v.kmpl) {
+      return name + " is priced at your own " + v.kmpl + " km/l. The company claims " + claim.kmpl + " for it." + pillion;
+    }
+    var line = name + ": " + claim.kmpl + " km/l, the company's claimed figure, in the box as a starting point." +
+      (claim.exact ? "" : " That is the claim for the current model; the older one was rated differently.");
+    return line + pillion + " " + tip;
+  }
+
+  function paintVehicle() {
+    var kind = currentKind();
+    paintedKind = kind;
+    el.vehicle.hidden = !kind;
+    if (!kind) return;
+    var v = vehPick();
+    el.vehTitle.textContent = kind === "car" ? "Your car" : "Your bike or scooter";
+
+    var makes = vehMakes(kind);
+    el.vehMake.innerHTML = '<option value="">Pick a company</option>' +
+      makes.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + "</option>"; }).join("") +
+      '<option value="__other">Not listed</option>';
+    el.vehMake.value = makes.indexOf(v.make) > -1 ? v.make : (v.make === "__other" ? "__other" : "");
+
+    var models = v.make && v.make !== "__other" ? vehModels(kind, v.make) : [];
+    el.vehModel.innerHTML = '<option value="">' + (models.length ? "Pick a model" : "No model") + "</option>" +
+      models.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + "</option>"; }).join("");
+    el.vehModel.value = models.indexOf(v.model) > -1 ? v.model : "";
+    el.vehModel.disabled = !models.length;
+
+    var years = v.make && v.model && v.make !== "__other" ? vehYears(kind, v.make, v.model) : [];
+    el.vehYear.innerHTML = '<option value="">Year</option>' +
+      years.map(function (y) { return '<option value="' + y + '">' + y + "</option>"; }).join("");
+    el.vehYear.value = years.indexOf(+v.year) > -1 ? String(v.year) : "";
+    el.vehYear.disabled = !years.length;
+
+    el.vehKmpl.value = v.kmpl ? v.kmpl : "";
+    el.vehKmpl.placeholder = kind === "bike" ? "45" : "15";
+    paintRiders(kind);
+    el.vehNote.innerHTML = vehNoteHtml(kind, v);
+  }
+
+  /* one rider each, or two on one bike: the pillion costs fuel, not a second bike */
+  function paintRiders(kind) {
+    el.vehRiders.hidden = kind !== "bike";
+    if (kind !== "bike") return;
+    var solo = state.people < 2;
+    if (solo) state.riders = 1;
+    Array.prototype.forEach.call(el.vehRiders.querySelectorAll("button"), function (btn) {
+      var two = btn.getAttribute("data-riders") === "2";
+      btn.disabled = two && solo;
+      btn.title = two && solo ? "Only one of you, so one rider." : "";
+      btn.setAttribute("aria-pressed", String((two ? 2 : 1) === state.riders));
+    });
+  }
+
+  function applyClaim() {
+    var kind = currentKind();
+    var v = vehPick();
+    if (!kind || !v) return;
+    var known = v.make && v.make !== "__other" && v.model;
+    var claim = known && v.year ? vehClaim(kind, v.make, v.model, +v.year) : null;
+    v.kmpl = claim ? claim.kmpl : null;
+    v.own = false;
+    v.label = known ? v.make + " " + v.model + (v.year ? " " + v.year : "") : (v.make === "__other" ? "your own figure" : "");
+    paintVehicle();
+    update();
+  }
+
+  function buildVehicle() {
+    el.vehMake.addEventListener("change", function () {
+      var v = vehPick();
+      if (!v) return;
+      v.make = el.vehMake.value;
+      v.model = "";
+      v.year = "";
+      v.kmpl = null;
+      v.own = false;
+      v.label = v.make === "__other" ? "your own figure" : "";
+      paintVehicle();
+      if (v.make === "__other") el.vehKmpl.focus();
+      update();
+    });
+    el.vehModel.addEventListener("change", function () {
+      var v = vehPick();
+      if (!v) return;
+      v.model = el.vehModel.value;
+      var years = v.model ? vehYears(currentKind(), v.make, v.model) : [];
+      v.year = years.length ? String(years[0]) : "";
+      applyClaim();
+    });
+    el.vehYear.addEventListener("change", function () {
+      var v = vehPick();
+      if (!v) return;
+      v.year = el.vehYear.value;
+      applyClaim();
+    });
+    el.vehRiders.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-riders]");
+      if (!btn || btn.disabled) return;
+      state.riders = btn.getAttribute("data-riders") === "2" ? 2 : 1;
+      paintRiders(currentKind());
+      el.vehNote.innerHTML = vehNoteHtml(currentKind(), vehPick());
+      update();
+    });
+    el.vehKmpl.addEventListener("input", function () {
+      var v = vehPick();
+      if (!v) return;
+      var n = parseFloat(el.vehKmpl.value);
+      v.kmpl = isFinite(n) && n > 0 ? Math.min(150, Math.max(5, n)) : null;
+      v.own = true;
+      if (v.make && v.make !== "__other" && v.model) v.label = v.make + " " + v.model + (v.year ? " " + v.year : "");
+      el.vehNote.innerHTML = vehNoteHtml(currentKind(), v);
       update();
     });
   }
@@ -1426,6 +1727,8 @@ if (typeof module !== "undefined") {
     Array.prototype.forEach.call(el.styles.children, function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-style") === state.style ? "true" : "false");
     });
+    if (paintedKind !== currentKind()) paintVehicle();
+    else paintRiders(currentKind());
     el.peopleVal.textContent = state.people;
     el.daysVal.textContent = state.days;
     el.peopleMinus.disabled = state.people <= 1;
@@ -1509,14 +1812,31 @@ if (typeof module !== "undefined") {
     var maxMode = plan.comparisons.reduce(function (m, x) { return Math.max(m, x.perPerson); }, 1);
     var cheapest = plan.comparisons[0];
 
-    var segments = [
+    /* on your own wheels the travel line is the fuel, and no autos to pay for */
+    var motor = plan.mode.key === "car" || plan.mode.key === "bike";
+    var legs = plan.transport.legs;
+    var kmAll = legs.reduce(function (t, l) { return t + l.km; }, 0);
+    var kmpl = legs[0] && legs[0].kmpl ? Math.round(legs[0].kmpl * 10) / 10 : null;
+    var bikeUnits = plan.mode.key === "bike" ? Math.ceil(plan.people / (plan.riders === 2 ? 2 : 1)) : 1;
+    var twoUp = plan.mode.key === "bike" && plan.riders === 2;
+    var fuelLabel = "Fuel, " + kmAll.toLocaleString("en-IN") + " km" + (kmpl ? " at " + kmpl + " km/l" : "") +
+      (bikeUnits > 1 ? ", " + bikeUnits + " bikes" : "") + (twoUp ? ", two up" : "");
+
+    var segments = (motor ? [
+      { key: "fuel", label: fuelLabel, value: plan.transport.fuel, color: "#f2a33c" },
+      { key: "tolls", label: "Highway tolls", value: plan.transport.tolls, color: "#c07c2a" },
+      { key: "stay", label: bedsLabel(plan), value: c.stay, color: "#22304b" },
+      { key: "food", label: "Food", value: c.food, color: "#c1442b" },
+      { key: "entries", label: "Tickets and entries", value: c.entries, color: "#8b8073" },
+      { key: "buffer", label: "Buffer, 7%", value: c.buffer, color: "#d9cdb4" }
+    ] : [
       { key: "transport", label: "Getting there and back", value: c.transport, color: "#f2a33c" },
       { key: "stay", label: bedsLabel(plan), value: c.stay, color: "#22304b" },
       { key: "food", label: "Food", value: c.food, color: "#c1442b" },
       { key: "local", label: "Autos, buses, scooters", value: c.local, color: "#1f6b57" },
       { key: "entries", label: "Tickets and entries", value: c.entries, color: "#8b8073" },
       { key: "buffer", label: "Buffer, 7%", value: c.buffer, color: "#d9cdb4" }
-    ];
+    ]).filter(function (t) { return !(t.key === "tolls" && t.value <= 0); });
 
     var legend = segments.map(function (s) {
       var pct = c.subtotal > 0 ? (s.value / c.total) * 100 : 0;
@@ -1537,8 +1857,12 @@ if (typeof module !== "undefined") {
     function legStrip(leg, label) {
       if (!leg) return "";
       var sub = "";
-      if (leg.mode === "car") {
-        sub = '<p class="leg-sub">Fuel ' + inr(leg.fuel) + " + tolls " + inr(leg.tolls) +
+      if (leg.mode === "car" || leg.mode === "bike") {
+        sub = '<p class="leg-sub">Fuel ' + inr(leg.fuel) +
+          (leg.tolls ? " + tolls " + inr(leg.tolls) : "") +
+          " \u00B7 " + (Math.round(leg.kmpl * 10) / 10) + " km/l" +
+          (leg.twoUp ? " two up" : (leg.kmplOwn ? " (your figure)" : " claimed")) +
+          (leg.units > 1 ? " \u00B7 " + leg.units + " bikes" : "") +
           " \u00B7 petrol at \u20B9" + Math.round(leg.fuelPrice) + " a litre" +
           ' \u00B7 <a href="' + mapsUrl(leg) + '" target="_blank" rel="noopener">see the route</a></p>';
       } else if (leg.mode === "train") {
@@ -1546,9 +1870,16 @@ if (typeof module !== "undefined") {
       } else {
         sub = '<p class="leg-sub">Estimate, ' + inr(leg.low) + " to " + inr(leg.high) + " each</p>";
       }
+      if (leg.mode === "bike" && leg.minutes >= 600) {
+        sub += '<p class="leg-warn">' + formatDuration(leg.minutes) + " of riding: about " +
+          Math.ceil(leg.minutes / 360) + " days at six hours in the saddle. On a bike the hours decide whether the trip works, not the fuel.</p>";
+      } else if (leg.mode === "bike" && leg.minutes >= 480) {
+        sub += '<p class="leg-warn">' + formatDuration(leg.minutes) + " in the saddle before you stop. That is a whole day on a bike, so plan a night halt on the way rather than riding it through.</p>";
+      }
       return '<div class="travel"><b>' + label + " " + leg.from + " to " + leg.to + "</b>" +
         '<span class="tt">' + leg.km + " km" + (leg.via ? " via " + leg.via : "") + " \u00B7 " +
-        formatDuration(leg.minutes) + " \u00B7 " + inr(leg.total) + " for " + plan.people + "</span>" + sub + "</div>";
+        formatDuration(leg.minutes) + (leg.mode === "bike" ? " riding" : "") + " \u00B7 " +
+        inr(leg.total) + " for " + plan.people + "</span>" + sub + "</div>";
     }
 
     var dayHtml = days.map(function (d) {
@@ -1611,7 +1942,8 @@ if (typeof module !== "undefined") {
       plan.mode.label,
       plan.style.label,
       plan.transport.legs[0].km + " km each way"
-    ].map(function (t) { return "<span>" + t + "</span>"; }).join("");
+    ].concat(plan.mode.key === "bike" ? [formatDuration(plan.transport.legs[0].minutes) + " riding each way"] : [])
+      .map(function (t) { return "<span>" + t + "</span>"; }).join("");
 
     el.result.innerHTML =
       '<div class="plan">' +
@@ -1619,7 +1951,7 @@ if (typeof module !== "undefined") {
         '<div class="plan-total"><span class="big">' + inr(c.total) + "</span>" +
           '<span class="each">total for ' + plan.people + " \u00B7 <b>" + inr(c.perPerson) + " each</b> \u00B7 " + inr(c.perPerson / plan.days) + " each per day</span></div>" +
         '<div class="plan-meta">' + meta + "</div>" +
-        '<p class="fare-note"><b>Planning estimates, not live prices.</b> Train and car are worked out from published fares and real distances. Bus and flight are estimates from real fare ranges. The price on the booking page is the one that counts.</p>' +
+        '<p class="fare-note"><b>Planning estimates, not live prices.</b> Train, car and bike are worked out from published fares, real distances and the mileage your vehicle\u2019s maker claims. Bus and flight are estimates from real fare ranges. The price on the booking page is the one that counts.</p>' +
       "</div>" +
       '<div class="result-body">' +
         '<div class="result-main">' +
@@ -1638,12 +1970,12 @@ if (typeof module !== "undefined") {
           '<section class="panel"><p class="panel-label">Getting there <b>per person, return</b></p>' + modeRows +
             railNote +
             '<p class="fine" style="margin-top:10px">' + plan.mode.label + ": " + plan.mode.note.charAt(0).toLowerCase() + plan.mode.note.slice(1) + ".</p>" +
-            '<p class="fine" style="margin-top:8px">Train fares come from the Indian Railways fare table in force from 26 Dec 2025; car is petrol at the state rate on ' + FUEL_DATE + ' plus national highway tolls. Bus and flight are estimates from real fares, not live prices.</p></section>' +
+            '<p class="fine" style="margin-top:8px">Train fares come from the Indian Railways fare table in force from 26 Dec 2025; car and bike are petrol at the state rate on ' + FUEL_DATE + ', at the mileage the maker claims for your vehicle, plus national highway tolls on a car. Bus and flight are estimates from real fares, not live prices.</p></section>' +
           '<section class="panel"><p class="panel-label">Spend less</p>' + saveHtml + "</section>" +
         "</aside>" +
       "</div>" +
       '<section class="panel panel-fine"><p class="panel-label">Small print</p>' +
-        '<p class="fine">Fares are planning estimates, not live prices. Train: the Indian Railways Mail/Express fare table in force from 26 December 2025, sleeper class, plus the reservation fee, the superfast charge, and 5% GST on AC, rounded up to \u20B95. Car: the real driving distance between the two places, petrol at the state rate on ' + FUEL_DATE + ", 15 km to the litre, and national highway tolls at \u20B91.05 a km. Bus: \u20B91.4 to \u20B92.9 a km, the range KSRTC and private sleepers charge out of " + ORIGIN.name + ". Flight: typical economy three weeks out. Rail distance is taken from the road distance, so a rail route that wanders costs a little more. Nothing here is booked or held, and every place, dish and price is hand written, not scraped from a live feed. Places marked lighter detail carry fewer entries than the twelve main cities.</p>" +
+        '<p class="fine">Fares are planning estimates, not live prices. Train: the Indian Railways Mail/Express fare table in force from 26 December 2025, sleeper class, plus the reservation fee, the superfast charge, and 5% GST on AC, rounded up to \u20B95. Car and bike: the real driving distance between the two places, petrol at the state rate on ' + FUEL_DATE + ", the mileage for the vehicle you picked (the maker's claim until you put your own figure in), and for a car national highway tolls at \u20B91.05 a km. Two-wheelers pay no tolls. On a bike you say whether it is one each or two on one, and a pillion adds 12% to the fuel, so a group of three two-up is costed as two bikes. Bike: the mapped drive time plus 80% and half an hour of stops, because a two-wheeler runs slower than a car and stops more. Bus: \u20B91.4 to \u20B92.9 a km, the range KSRTC and private sleepers charge out of " + ORIGIN.name + ". Flight: typical economy three weeks out. Rail distance is taken from the road distance, so a rail route that wanders costs a little more. Nothing here is booked or held, and every place, dish and price is hand written, not scraped from a live feed. Places marked lighter detail carry fewer entries than the twelve main cities.</p>" +
         '<button class="reset" type="button" id="resetBtn">Start over</button></section>';
 
     $("#resetBtn").addEventListener("click", reset);
@@ -1723,6 +2055,7 @@ if (typeof module !== "undefined") {
   if (countEl) countEl.textContent = String(DESTINATIONS.length);
   buildModes();
   buildStyles();
+  buildVehicle();
 
   var track = document.getElementById("tickerTrack");
   if (track) {
