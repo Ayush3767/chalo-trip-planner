@@ -4795,7 +4795,17 @@ const VEHICLES_BIKES_EV = [
   { make: "TVS", model: "iQube ST 5.3 kWh", fuel: "ev", kind: "Scooter", from: 2024, kwh: 5.3, range: 212 },
   { make: "Hero", model: "VIDA V2 Pro", fuel: "ev", kind: "Scooter", from: 2024, kwh: 3.9, range: 165 },
   { make: "Hero", model: "VIDA VX2 Plus", fuel: "ev", kind: "Scooter", from: 2025, kwh: 4.4, range: 187 },
-  { make: "Suzuki", model: "e-Access", fuel: "ev", kind: "Scooter", from: 2025, kwh: 3.072, range: 95 }
+  { make: "Suzuki", model: "e-Access", fuel: "ev", kind: "Scooter", from: 2025, kwh: 3.072, range: 95 },
+  { make: "Revolt", model: "RV1", fuel: "ev", kind: "Motorcycle", from: 2024, kwh: 2.2, range: 100 },
+  { make: "Revolt", model: "RV1+", fuel: "ev", kind: "Motorcycle", from: 2024, kwh: 3.24, range: 160 },
+  { make: "Revolt", model: "RV400", fuel: "ev", kind: "Motorcycle", from: 2020, kwh: 3.24, range: 150 },
+  { make: "Oben", model: "Rorr EVO", fuel: "ev", kind: "Motorcycle", from: 2025, kwh: 3.4, range: 180 },
+  { make: "BGauss", model: "RUV 350", fuel: "ev", kind: "Scooter", from: 2025, kwh: 3, range: 145 },
+  { make: "BGauss", model: "C12 MaxR", fuel: "ev", kind: "Scooter", from: 2025, kwh: 3.8, range: 178 },
+  { make: "River", model: "Indie", fuel: "ev", kind: "Scooter", from: 2023, kwh: 4, range: 160 },
+  { make: "Simple Energy", model: "One", fuel: "ev", kind: "Scooter", from: 2023, kwh: 5, range: 265 },
+  { make: "Simple Energy", model: "Ultra", fuel: "ev", kind: "Scooter", from: 2026, kwh: 6.5, range: 400 },
+  { make: "PURE EV", model: "ePluto 7G MAX", fuel: "ev", kind: "Scooter", from: 2024, kwh: 3.5, range: 150 }
 ];
 
 VEHICLES.bike = VEHICLES.bike.concat(VEHICLES_BIKES_MORE);
