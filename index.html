@@ -282,6 +282,11 @@ h1 .hl {
 .stay-charge { margin: 7px 0 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; background: var(--paper); font-size: 11.5px; line-height: 1.5; color: var(--ink2); }
 .stay-charge b { color: var(--ink); font-weight: 600; }
 .stay-charge a { color: var(--ink); }
+.use-claim {
+  margin-left: 6px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--ink); font-family: var(--sans); font-size: 11px; cursor: pointer;
+}
+.use-claim:hover { border-color: var(--ink3); }
 
 .steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 360px) { .steppers { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
@@ -1592,21 +1597,40 @@ if (typeof module !== "undefined") {
     return state.vehicles[kind];
   }
 
-  /* Not listed and nothing typed: no figure to price on, so no price at all */
+  /* the trip is priced only on a figure the owner has put in themselves: no
+     total off a default, and none off an untouched claim either */
   function vehMissing() {
     var kind = currentKind();
     if (!kind) return false;
     var v = state.vehicles[kind];
-    if (!v || v.make !== "__other") return false;
-    return kind === "car" && state.fuel === "ev" ? !(v.range > 0) : !(v.kmpl > 0);
+    if (!v) return true;
+    var ev = kind === "car" && state.fuel === "ev";
+    var has = ev ? v.range > 0 : v.kmpl > 0;
+    return !(has && v.own);
+  }
+
+  function vehKindLabel(kind) {
+    return kind === "car" ? (state.fuel === "ev" ? "electric car" : "car") : "bike";
   }
 
   function vehStrictNote(kind) {
-    if (kind === "car" && state.fuel === "ev") {
-      return "<b>No range yet, so nothing is priced.</b> Put your electric car's own real range in the box, in km: the claimed figure on a full battery, or what it actually does. Stops are planned on 75% of it, at about \u20B9" + EV.rate + " a unit.";
+    var v = state.vehicles[kind] || null;
+    var ev = kind === "car" && state.fuel === "ev";
+    if (!v || !v.make) {
+      return "<b>Nothing is priced yet.</b> Pick your " + vehKindLabel(kind) +
+        ", then put your own " + (ev ? "range in the box, in km" : "mileage in the box") + ". The trip is priced on your figure, not on a typical one.";
     }
-    return "<b>No mileage yet, so nothing is priced.</b> Put your " + (kind === "bike" ? "bike's" : "car's") +
-      " own mileage in the box and the trip prices itself: kilometres since the last full tank divided by the litres it took.";
+    if (v.make === "__other" || !v.model || !v.year) {
+      return "<b>Nothing is priced yet.</b> Put your " + vehKindLabel(kind) + "'s own " +
+        (ev ? "real range in the box, in km. Stops are planned on 75% of it, at about \u20B9" + EV.rate + " a unit."
+            : "mileage in the box: kilometres since the last full tank divided by the litres it took.");
+    }
+    var claim = ev ? (v.range || 0) : (v.kmpl || 0);
+    var unit = ev ? " km of range" : " km/l";
+    return "<b>Nothing is priced yet.</b> " + esc(v.make + " " + v.model + " " + v.year) + " claims " + claim + unit +
+      ", in the box as a starting point. Type your own figure and the trip prices on that" +
+      (ev ? ", with stops on 75% of it." : ".") +
+      ' <button type="button" class="use-claim" id="useClaim">Use ' + claim + (ev ? " km" : " km/l") + "</button>";
   }
 
   function vehNoteHtml(kind, v) {
@@ -1642,6 +1666,7 @@ if (typeof module !== "undefined") {
     var claim = vehClaim(kind, v.make, v.model, +v.year);
     if (!claim) return "";
     var name = "<b>" + esc(v.make + " " + v.model + " " + v.year) + "</b>";
+    if (!v.own) return vehStrictNote(kind);
     var base = v.own && v.kmpl ? v.kmpl : claim.kmpl;
     var pillion = kind === "bike" && state.riders === 2
       ? " Two of you on it, so the fuel is worked out at " + (Math.round(base * BIKE.pillion * 10) / 10) + " km/l, about 12% worse."
@@ -1772,6 +1797,14 @@ if (typeof module !== "undefined") {
       state.riders = btn.getAttribute("data-riders") === "2" ? 2 : 1;
       paintRiders(currentKind());
       el.vehNote.innerHTML = vehNoteHtml(currentKind(), vehPick());
+      update();
+    });
+    el.vehNote.addEventListener("click", function (e) {
+      if (!e.target.closest("#useClaim")) return;
+      var v = vehPick();
+      if (!v) return;
+      v.own = true;
+      paintVehicle();
       update();
     });
     el.vehKmpl.addEventListener("input", function () {
@@ -2228,7 +2261,7 @@ if (typeof module !== "undefined") {
       return;
     }
     if (vehMissing()) {
-      warn(currentKind() === "car" && state.fuel === "ev" ? "Type your car's range first." : "Type your mileage first.");
+      warn(currentKind() === "car" && state.fuel === "ev" ? "Type your car's range first." : "Type your own mileage first.");
       el.vehKmpl.focus();
       return;
     }
