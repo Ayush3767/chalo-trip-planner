@@ -2271,7 +2271,8 @@ function legMinutes(modeKey, km, from, to) {
   const m = MODES[modeKey];
   if (modeKey === "car") {
     const t = roadMinutes(from, to);
-    if (t !== null) return Math.round(t * 1.15) + 20;
+    /* the mapped time is a free-flowing estimate; Indian roads run slower */
+    if (t !== null) return Math.round(t * 1.45) + 15;
   }
   const distance = modeKey === "flight" ? km.air : modeKey === "train" ? km.rail : km.road;
   return Math.round((distance / m.speed) * 60) + m.pad;
@@ -3150,7 +3151,7 @@ if (typeof module !== "undefined") {
             '<div class="bar">' + bar + '</div><ul class="legend">' + legend + "</ul></section>" +
           '<section class="panel"><p class="panel-label">Getting there <b>per person, return</b></p>' + modeRows +
             railNote +
-            '<p class="fine" style="margin-top:10px">' + plan.mode.note + ".</p>" +
+            '<p class="fine" style="margin-top:10px">' + plan.mode.label + ": " + plan.mode.note.charAt(0).toLowerCase() + plan.mode.note.slice(1) + ".</p>" +
             '<p class="fine" style="margin-top:8px">Train fares come from the Indian Railways fare table in force from 26 Dec 2025; car is petrol at the state rate on ' + FUEL_DATE + ' plus national highway tolls. Bus and flight are estimates from real fares, not live prices.</p></section>' +
           '<section class="panel"><p class="panel-label">Spend less</p>' + saveHtml + "</section>" +
         "</aside>" +
