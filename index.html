@@ -2034,8 +2034,7 @@ if (typeof module !== "undefined") {
           " \u00B7 " + (leg.stops > 0
             ? leg.stops + " charging " + (leg.stops === 1 ? "stop" : "stops") + ", about every " + Math.round(leg.km / (leg.stops + 1)) + " km"
             : "no charging stop needed on this leg") +
-          ' \u00B7 <a href="' + chargeUrl({ name: leg.to, lat: leg.toLat, lon: leg.toLon }) + '" target="_blank" rel="noopener">chargers on the way</a>' +
-          ' \u00B7 <a href="' + mapsUrl(leg) + '" target="_blank" rel="noopener">route</a></p>';
+          ' \u00B7 chargers: search in the map \u00B7 <a href="' + mapsUrl(leg) + '" target="_blank" rel="noopener">open the route</a></p>';
       } else if (leg.mode === "car" || leg.mode === "bike") {
         sub = '<p class="leg-sub">Fuel ' + inr(leg.fuel) +
           (leg.tolls ? " + tolls " + inr(leg.tolls) : "") +
