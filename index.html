@@ -828,7 +828,7 @@ function vehicleFor(modeKey, vehicles) {
     const kwh = v && v.kwh > 0 ? v.kwh : 40;
     return {
       fuel, ev: true, range, kwh, kmpl: range / kwh,
-      label: v && v.label ? v.label : null, own: !!(v && v.own)
+      label: v && v.label ? v.label : null, own: !!(v && v.own), chosen: !!(v && v.range > 0)
     };
   }
   const kmpl = v && v.kmpl > 0 ? v.kmpl : (modeKey === "bike" ? BIKE.mileage : CAR.mileage);
@@ -859,7 +859,7 @@ function legCost(modeKey, km, people, from, to, vehicles, riders) {
       total, perPerson: total / people, low: total, high: total,
       fuel: fuelCost, tolls, fuelPrice: rate,
       kmpl, kmplBase: veh.kmpl, kmplOwn: veh.own, twoUp, units, vehicle: veh.label,
-      fuelType: veh.fuel, ev: veh.ev, kwh: energy, stops, range: veh.range
+      fuelType: veh.fuel, ev: veh.ev, kwh: energy, stops, range: veh.range, chosen: !!veh.chosen
     };
   }
   if (modeKey === "train") {
@@ -965,6 +965,7 @@ function buildLegs(dests, modeKey, people, vehicles, riders) {
       kmpl: cost.kmpl, kmplBase: cost.kmplBase, kmplOwn: cost.kmplOwn, twoUp: cost.twoUp,
       units: cost.units, vehicle: cost.vehicle,
       fuelType: cost.fuelType, ev: cost.ev, kwh: cost.kwh, stops: cost.stops, range: cost.range,
+      chosen: cost.chosen,
       via: via && via.length ? via.join(", ") : null,
       mode: modeKey
     });
@@ -995,7 +996,8 @@ function fareBasis(key, t, people, vehicles, riders) {
   if (key === "train") return "Sleeper, from the railway fare table of 26 Dec 2025. 3AC for the same trip " + inr(t.ac) + " a head.";
   if (key === "car" || key === "bike") {
     const veh = vehicleFor(key, vehicles);
-    const what = (veh.label ? veh.label : (key === "bike" ? "a typical bike" : "a typical car")) + (veh.own ? ", your own figure" : "");
+    const base = veh.label ? veh.label : (key === "bike" ? "a typical bike" : (veh.ev ? "a typical electric car" : "a typical car"));
+    const what = base === "your own figure" ? base : base + (veh.own ? ", your own figure" : "");
     if (veh.ev) {
       return inr(t.fuel) + " of charging, " + Math.round(t.kwh) + " kWh at about \u20B9" + EV.rate +
         " a unit (" + what + "). " + (t.stops > 0 ? t.stops + " charging stops across the route." : "No charging stop needed on this route.") +
@@ -1593,6 +1595,9 @@ if (typeof module !== "undefined") {
   function vehNoteHtml(kind, v) {
     var what = kind === "car" ? "car" : "bike";
     var tip = "Your own figure is the one that counts: kilometres since the last full tank divided by the litres it took.";
+    if (kind === "car" && state.fuel === "ev" && v.make === "__other") {
+      return "Put your electric car's own real range in the box, in km. Range is the claimed figure on a full battery, and stops are planned on 75% of it, with charging at about \u20B9" + EV.rate + " a unit.";
+    }
     if (v.make === "__other") {
       return "Put your " + what + "'s own mileage in the box. " + tip;
     }
@@ -1713,7 +1718,7 @@ if (typeof module !== "undefined") {
       v.year = "";
       v.kmpl = null;
       v.own = false;
-      v.label = v.make === "__other" ? "your own figure" : "";
+      v.label = "";
       paintVehicle();
       if (v.make === "__other") el.vehKmpl.focus();
       update();
@@ -1762,6 +1767,7 @@ if (typeof module !== "undefined") {
       }
       v.own = true;
       if (v.make && v.make !== "__other" && v.model) v.label = v.make + " " + v.model + (v.year ? " " + v.year : "");
+      else v.label = "your own figure";
       el.vehNote.innerHTML = vehNoteHtml(currentKind(), v);
       update();
     });
@@ -1982,7 +1988,7 @@ if (typeof module !== "undefined") {
         sub = '<p class="leg-sub">Fuel ' + inr(leg.fuel) +
           (leg.tolls ? " + tolls " + inr(leg.tolls) : "") +
           " \u00B7 " + (Math.round(leg.kmpl * 10) / 10) + " km/l" +
-          (leg.twoUp ? " two up" : (leg.kmplOwn ? " (your figure)" : " claimed")) +
+          (leg.twoUp ? " two up" : (leg.kmplOwn ? " (your figure)" : (leg.chosen ? " claimed" : " typical"))) +
           (leg.units > 1 ? " \u00B7 " + leg.units + " bikes" : "") +
           " \u00B7 " + (leg.fuelType === "diesel" ? "diesel" : "petrol") + " at \u20B9" + Math.round(leg.fuelPrice) + " a litre" +
           ' \u00B7 <a href="' + mapsUrl(leg) + '" target="_blank" rel="noopener">see the route</a></p>';
