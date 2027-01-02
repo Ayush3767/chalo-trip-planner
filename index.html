@@ -1890,6 +1890,39 @@ const DESTINATIONS = [
       "Ferries to Havelock sell out. Book online as soon as your dates are fixed.",
       "Everything costs more here than the mainland. Budget for it."
     ]
+  },
+  {
+    id: "ujjain", name: "Ujjain", state: "Madhya Pradesh", code: "UJN",
+    lat: 23.176, lon: 75.788, tier: 1, air: false, airNote: "Indore, 55 km",
+    blurb: "One of the twelve jyotirlingas, a working observatory, and a bazaar of poha, jalebi and sev.",
+    aka: ["mahakal", "mahakaleshwar", "ujjan", "avanti", "shipra", "ujjain junction", "simhastha", "malwa", "bhasma aarti"],
+    slow: { n: "Ram Ghat at dusk", note: "Steps on the Shipra while the lamps go in. Nothing else to do." },
+    places: [
+      { n: "Mahakaleshwar darshan", a: "Old city, by the Shipra", note: "Go at opening. The 4am Bhasma Aarti is a separate pass, booked on the temple's own site.", cost: 0, t: 0 },
+      { n: "Sandipani Ashram", a: "Shipra, near Ram Ghat", note: "Where Krishna and Sudama are said to have studied. Quiet, free, a short walk from the ghats.", cost: 0, t: 0 },
+      { n: "Mangalnath Temple", a: "6km from the temple", note: "Above the Shipra, and the point Indian astronomy puts the birthplace of Mars. Free.", cost: 0, t: 0 },
+      { n: "Kal Bhairav Temple", a: "Bhairavgarh, 5km out", note: "Liquor is the offering here, and none is sold nearby, so carry your own. Free entry.", cost: 0, t: 1 },
+      { n: "Vedh Shala (Jantar Mantar)", a: "Jayasinghpura, 5km", note: "A 1733 observatory whose instruments still work. About 40 rupees, closes around 5:30pm.", cost: 40, t: 1 },
+      { n: "Bhartrihari Caves", a: "Shipra bank, north of the temple", note: "Rock-cut caves above the river, a short climb. Ten minutes is enough.", cost: 0, t: 1 },
+      { n: "Mahakal Lok corridor", a: "Next to the temple", note: "Free walk of a few hundred metres, lit after dark, open till about 10pm.", cost: 0, t: 2 },
+      { n: "Harsiddhi Temple", a: "Old city", note: "The lamp tower is lit at dusk. A few minutes from the Mahakal gates.", cost: 0, t: 2 },
+      { n: "Ram Ghat aarti", a: "Shipra, old city", note: "Evening lamps on the river steps. Free, and the calmest hour in the city.", cost: 0, t: 2 }
+    ],
+    foods: [
+      { n: "Poha jalebi", w: "Morning stalls at Patni Bazaar and Kanthal", price: 40, veg: true },
+      { n: "Ujjaini sev", w: "Namkeen shops in the old city", price: 30, veg: true },
+      { n: "Kulfi", w: "Chhatri Chowk, in the evening", price: 40, veg: true },
+      { n: "Rabdi", w: "Sweet shops at Freeganj", price: 60, veg: true },
+      { n: "Dal bafla", w: "Malwa thali places near the temple", price: 180, veg: true }
+    ],
+    tips: [
+      "The Bhasma Aarti pass is booked on shrimahakaleshwar.mp.gov.in: the month's quota opens on the 1st, and the tatkal quota at 8am the day before. Regular darshan needs no pass.",
+      "Phones, leather and bags stay in the lockers outside Mahakaleshwar. Leave them at the hotel and save the queue.",
+      "Walk Mahakal Lok on the way out of darshan rather than as a separate trip, and go after dark when it is lit.",
+      "Kal Bhairav is 5km out and nothing is sold near it, so buy your offering in the city first.",
+      "Weekday mornings are the calmest darshan. Sunday and festival queues run for hours.",
+      "Ujjain is about 55km from Indore, an hour by road, so an Indore flight plus a taxi works. Ujjain Junction also has direct trains."
+    ]
   }
 
 ];
@@ -1951,7 +1984,8 @@ const STAYS = {
   udupi: [["Near the Krishna Temple", "Lodges and hotels", "Temple visits", "Central.", 0.9], ["Malpe", "Beach stays and resorts", "Beach days", "About 6 km out, by the island ferry.", 1.2]],
   alappuzha: [["Town and beach side", "Homestays and hostels", "Value", "Near the pier and bus stand.", 0.85], ["Punnamada", "Lakeside resorts", "A splurge", "By the houseboat jetty.", 1.3], ["Marari", "Beach homestays and resorts", "Slow beach days", "About 11 km north. Skip on a one-night visit.", 1.25]],
   varkala: [["North Cliff", "Guesthouses, hostels, cliff cafes with rooms", "Most people", "Sea above the beach.", 1.1], ["South Cliff and Odayam", "Quieter homestays and resorts", "Couples", "A walk or auto to the busy stretch.", 1.1], ["Varkala town near the station", "Lodges", "Late trains", "About 3 km from the cliff.", 0.8]],
-  portblair: [["Aberdeen Bazaar and town", "Hotels and guesthouses", "Arrival and departure nights", "Near Cellular Jail and the jetty.", 1.0], ["Havelock (Swaraj Dweep)", "Beach resorts and huts", "Radhanagar beach", "A ferry away. Worth it with two or more nights.", 1.3], ["Neil (Shaheed Dweep)", "Small beach stays", "Quiet", "A ferry away. Skip on a short trip.", 1.1]]
+  portblair: [["Aberdeen Bazaar and town", "Hotels and guesthouses", "Arrival and departure nights", "Near Cellular Jail and the jetty.", 1.0], ["Havelock (Swaraj Dweep)", "Beach resorts and huts", "Radhanagar beach", "A ferry away. Worth it with two or more nights.", 1.3], ["Neil (Shaheed Dweep)", "Small beach stays", "Quiet", "A ferry away. Skip on a short trip.", 1.1]],
+  ujjain: [["Old city around the Mahakal gates", "Dharamshalas, small hotels, guesthouses", "Darshan at dawn, walkers", "Walk to the temple and Mahakal Lok. The lanes are narrow and most doors are reached on foot.", 0.9], ["Freeganj and Dewas Road", "City hotels and lodges", "Families, anyone driving", "A short auto ride from the temple, with easier parking and wider roads.", 1.1], ["Near Ujjain Junction", "Budget lodges and hotels", "Late trains, one-night stops", "About 2km from the temple, and autos are easy to find at any hour.", 0.9]]
 };
 
 const MODES = {
@@ -2198,7 +2232,7 @@ function buildPlan(input) {
     savings.push({
       label: "Skip the paid entries",
       amount: entries / people,
-      detail: `${freeStops} of your ${freeStops + paidStops} stops are free. The ${paidStops} ticketed ones cost this much per person.`
+      detail: `${freeStops} of your ${freeStops + paidStops} stops are free. The ${paidStops} ticketed ${paidStops === 1 ? "one costs" : "ones cost"} this much per person.`
     });
   }
   if (mode.key === "car" && people < 12) {
