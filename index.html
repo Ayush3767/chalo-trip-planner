@@ -279,6 +279,9 @@ h1 .hl {
 .veh-riders button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); }
 .veh-riders button[disabled] { opacity: 0.38; cursor: not-allowed; }
 .leg-warn { margin: 5px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--chilli); }
+.stay-charge { margin: 7px 0 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; background: var(--paper); font-size: 11.5px; line-height: 1.5; color: var(--ink2); }
+.stay-charge b { color: var(--ink); font-weight: 600; }
+.stay-charge a { color: var(--ink); }
 
 .steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 360px) { .steppers { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
@@ -622,13 +625,19 @@ footer p { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing:
           <p class="mode-hint" id="modeHint" aria-live="polite"></p>
           <div class="vehicle" id="vehicle" hidden>
             <p class="step-label"><span id="vehTitle">Your car</span><span class="step-hint">for the fuel</span></p>
+            <div class="veh-riders" id="vehFuel" role="group" aria-label="Fuel type" hidden>
+              <span>Fuel</span>
+              <button type="button" data-fuel="petrol" aria-pressed="true">Petrol</button>
+              <button type="button" data-fuel="diesel" aria-pressed="false">Diesel</button>
+              <button type="button" data-fuel="ev" aria-pressed="false">EV</button>
+            </div>
             <div class="veh-grid">
               <label class="veh-field"><span>Company</span><select id="vehMake" aria-label="Vehicle company"></select></label>
               <label class="veh-field"><span>Model</span><select id="vehModel" aria-label="Vehicle model"></select></label>
               <label class="veh-field"><span>Year</span><select id="vehYear" aria-label="Model year"></select></label>
             </div>
             <p class="veh-note" id="vehNote"></p>
-            <label class="veh-mileage"><span>Your mileage</span><input id="vehKmpl" type="number" inputmode="decimal" min="5" max="150" step="0.1" aria-label="Your vehicle's mileage in kilometres to the litre"><span class="unit">km/l</span></label>
+            <label class="veh-mileage"><span id="vehKmplLabel">Your mileage</span><input id="vehKmpl" type="number" inputmode="decimal" min="1" max="1500" step="0.1" aria-label="Your vehicle's mileage, or an electric car's range"><span class="unit" id="vehUnit">km/l</span></label>
             <div class="veh-riders" id="vehRiders" role="group" aria-label="How many ride each bike" hidden>
               <span>Riders</span>
               <button type="button" data-riders="1" aria-pressed="true">1 each</button>
@@ -717,6 +726,9 @@ const FLIGHT = { base: 1700, low: 2.4, high: 3.8, floor: 2300 };
    so a group of three or more needs more than one of them. */
 const CAR = { mileage: 15, tollPerKm: 1.05 };
 const BIKE = { mileage: 45, tollPerKm: 0, seats: 2, pillion: 0.88 };
+/* Electric: public fast charging is around Rs 18 a unit and home charging nearer
+   Rs 8. Only 75% of the claimed range is used, because nobody arrives on zero. */
+const EV = { rate: 18, homeRate: 8, usable: 0.75 };
 
 /* Mail/Express basic fare by distance, from the table in force on 26 December
    2025. sl is sleeper, ac is AC 3-tier, which carries a 300 km class minimum. */
@@ -780,6 +792,11 @@ function fuelPrice(place) {
   return p || FUEL.Karnataka;
 }
 
+function dieselPrice(place) {
+  const p = DIESEL[place.state];
+  return p || DIESEL.Karnataka;
+}
+
 function railBasic(km, table) {
   const K = RAIL.km;
   if (km <= K[0]) return table[0];
@@ -805,8 +822,17 @@ function railFare(km, cls) {
 /* the mileage that applies: the picked vehicle's claim, else a typical figure */
 function vehicleFor(modeKey, vehicles) {
   const v = (vehicles && vehicles[modeKey]) || null;
+  const fuel = modeKey === "bike" ? "petrol" : ((v && v.fuel) || "petrol");
+  if (fuel === "ev") {
+    const range = v && v.range > 0 ? v.range : 400;
+    const kwh = v && v.kwh > 0 ? v.kwh : 40;
+    return {
+      fuel, ev: true, range, kwh, kmpl: range / kwh,
+      label: v && v.label ? v.label : null, own: !!(v && v.own)
+    };
+  }
   const kmpl = v && v.kmpl > 0 ? v.kmpl : (modeKey === "bike" ? BIKE.mileage : CAR.mileage);
-  return { kmpl, label: v && v.label ? v.label : null, chosen: !!(v && v.kmpl > 0), own: !!(v && v.own) };
+  return { fuel, ev: false, kmpl, label: v && v.label ? v.label : null, chosen: !!(v && v.kmpl > 0), own: !!(v && v.own) };
 }
 
 function legCost(modeKey, km, people, from, to, vehicles, riders) {
@@ -817,13 +843,23 @@ function legCost(modeKey, km, people, from, to, vehicles, riders) {
     const twoUp = modeKey === "bike" && riders === 2;
     const units = modeKey === "bike" ? Math.ceil(people / (twoUp ? BIKE.seats : 1)) : 1;
     const kmpl = twoUp ? veh.kmpl * BIKE.pillion : veh.kmpl;
-    const fuelCost = (km.road / kmpl) * fuel * units;
+    let fuelCost, rate = fuel, energy = 0, stops = 0;
+    if (veh.ev) {
+      rate = EV.rate;
+      energy = (km.road / kmpl) * units;
+      fuelCost = energy * rate;
+      stops = Math.max(0, Math.ceil(km.road / (veh.range * EV.usable)) - 1);
+    } else {
+      rate = veh.fuel === "diesel" ? ((dieselPrice(from) + dieselPrice(to)) / 2) : fuel;
+      fuelCost = (km.road / kmpl) * rate * units;
+    }
     const tolls = modeKey === "bike" ? 0 : km.road * CAR.tollPerKm;
     const total = fuelCost + tolls;
     return {
       total, perPerson: total / people, low: total, high: total,
-      fuel: fuelCost, tolls, fuelPrice: fuel,
-      kmpl, kmplBase: veh.kmpl, kmplOwn: veh.own, twoUp, units, vehicle: veh.label
+      fuel: fuelCost, tolls, fuelPrice: rate,
+      kmpl, kmplBase: veh.kmpl, kmplOwn: veh.own, twoUp, units, vehicle: veh.label,
+      fuelType: veh.fuel, ev: veh.ev, kwh: energy, stops, range: veh.range
     };
   }
   if (modeKey === "train") {
@@ -853,6 +889,13 @@ function legMinutes(modeKey, km, from, to) {
   }
   const distance = modeKey === "flight" ? km.air : modeKey === "train" ? km.rail : km.road;
   return Math.round((distance / m.speed) * 60) + m.pad;
+}
+
+/* a live map search for chargers, rather than a list of stations we cannot keep true */
+function chargeUrl(place) {
+  return "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent("EV charging station near " + place.name) +
+    (place.lat ? "&center=" + place.lat + "," + place.lon : "");
 }
 
 function mapsUrl(leg) {
@@ -921,6 +964,7 @@ function buildLegs(dests, modeKey, people, vehicles, riders) {
       fuel: cost.fuel, tolls: cost.tolls, fuelPrice: cost.fuelPrice, ac: cost.ac,
       kmpl: cost.kmpl, kmplBase: cost.kmplBase, kmplOwn: cost.kmplOwn, twoUp: cost.twoUp,
       units: cost.units, vehicle: cost.vehicle,
+      fuelType: cost.fuelType, ev: cost.ev, kwh: cost.kwh, stops: cost.stops, range: cost.range,
       via: via && via.length ? via.join(", ") : null,
       mode: modeKey
     });
@@ -939,6 +983,8 @@ function transportFor(dests, modeKey, people, vehicles, riders) {
     high: sum((l) => l.high),
     ac: sum((l) => l.ac),
     fuel: sum((l) => l.fuel),
+    kwh: sum((l) => l.kwh),
+    stops: sum((l) => l.stops),
     tolls: sum((l) => l.tolls),
     minutes: sum((l) => l.minutes)
   };
@@ -950,11 +996,17 @@ function fareBasis(key, t, people, vehicles, riders) {
   if (key === "car" || key === "bike") {
     const veh = vehicleFor(key, vehicles);
     const what = (veh.label ? veh.label : (key === "bike" ? "a typical bike" : "a typical car")) + (veh.own ? ", your own figure" : "");
+    if (veh.ev) {
+      return inr(t.fuel) + " of charging, " + Math.round(t.kwh) + " kWh at about \u20B9" + EV.rate +
+        " a unit (" + what + "). " + (t.stops > 0 ? t.stops + " charging stops across the route." : "No charging stop needed on this route.") +
+        " Tolls are on top.";
+    }
+    const fuelWord = veh.fuel === "diesel" ? "diesel" : "petrol";
     const twoUp = key === "bike" && riders === 2;
     const units = key === "bike" ? Math.ceil(people / (twoUp ? BIKE.seats : 1)) : 1;
     const kmpl = twoUp ? veh.kmpl * BIKE.pillion : veh.kmpl;
     const pillion = twoUp ? ". Two up, so 12% more fuel than the " + veh.kmpl + " km/l figure" : "";
-    return inr(t.fuel) + " of fuel at " + Math.round(kmpl * 10) / 10 + " km/l (" + what + ")" +
+    return inr(t.fuel) + " of " + fuelWord + " at " + Math.round(kmpl * 10) / 10 + " km/l (" + what + ")" +
       (units > 1 ? ", " + units + " bikes" : "") + pillion +
       (key === "bike" ? ". No tolls: two-wheelers do not pay them." : ", plus " + inr(t.tolls) + " of tolls, split across " + people + ".");
   }
@@ -1098,6 +1150,7 @@ function buildPlan(input) {
 
   return {
     dests, people, days, nights: Math.max(1, days - 1), style, mode, units, stays, vehicles, riders,
+    ev: !!vehicleFor(mode.key, vehicles).ev, fuelType: vehicleFor(mode.key, vehicles).fuel,
     dayCounts, transport, comparisons, itinerary, foodList, extrasList,
     outbound: transport.legs[0], inbound: transport.legs[transport.legs.length - 1],
     costs: { transport: fare, stay, food, local, entries, buffer, subtotal, total, perPerson },
@@ -1136,7 +1189,7 @@ if (typeof module !== "undefined") {
     bike: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.6" cy="16.8" r="3.3"/><circle cx="18.4" cy="16.8" r="3.3"/><path d="M5.6 16.8l3.6-6.3h5.3l-1.9 6.3"/><path d="M13.2 10.5L12 7.6h3.1"/><path d="M9.2 10.5V8.2h2.6"/></svg>'
   };
 
-  var state = { destIds: [], mode: "train", people: 2, days: 3, style: "balanced", riders: 1, vehicles: { car: null, bike: null } };
+  var state = { destIds: [], mode: "train", people: 2, days: 3, style: "balanced", riders: 1, fuel: "petrol", vehicles: { car: null, bike: null } };
   var lastPlan = null;
   var warnTimer = null;
 
@@ -1167,6 +1220,9 @@ if (typeof module !== "undefined") {
     vehYear: $("#vehYear"),
     vehNote: $("#vehNote"),
     vehRiders: $("#vehRiders"),
+    vehFuel: $("#vehFuel"),
+    vehKmplLabel: $("#vehKmplLabel"),
+    vehUnit: $("#vehUnit"),
     vehKmpl: $("#vehKmpl"),
     result: $("#result")
   };
@@ -1482,21 +1538,27 @@ if (typeof module !== "undefined") {
 
   function vehRows(kind) { return (typeof VEHICLES !== "undefined" && VEHICLES[kind]) || []; }
 
+  /* the rows that apply to the fuel picked: a diesel car is not on the petrol list */
+  function vehPool(kind) {
+    var fuel = kind === "bike" ? "petrol" : state.fuel;
+    return vehRows(kind).filter(function (r) { return (r.fuel || "petrol") === fuel; });
+  }
+
   function vehMakes(kind) {
     var out = [];
-    vehRows(kind).forEach(function (r) { if (out.indexOf(r.make) < 0) out.push(r.make); });
+    vehPool(kind).forEach(function (r) { if (out.indexOf(r.make) < 0) out.push(r.make); });
     return out;
   }
 
   function vehModels(kind, make) {
     var out = [];
-    vehRows(kind).forEach(function (r) { if (r.make === make && out.indexOf(r.model) < 0) out.push(r.model); });
+    vehPool(kind).forEach(function (r) { if (r.make === make && out.indexOf(r.model) < 0) out.push(r.model); });
     return out;
   }
 
   function vehYears(kind, make, model) {
     var years = [];
-    vehRows(kind).forEach(function (r) {
+    vehPool(kind).forEach(function (r) {
       if (r.make !== make || r.model !== model) return;
       var last = r.to ? r.to - 1 : THIS_YEAR;
       for (var y = r.from; y <= last; y++) if (years.indexOf(y) < 0) years.push(y);
@@ -1507,12 +1569,14 @@ if (typeof module !== "undefined") {
   /* the claimed figure for that model and year; older than every row we know,
      the oldest claim still shows, flagged as not the same car */
   function vehClaim(kind, make, model, year) {
-    var rows = vehRows(kind).filter(function (r) { return r.make === make && r.model === model; });
+    var rows = vehPool(kind).filter(function (r) { return r.make === make && r.model === model; });
     if (!rows.length) return null;
-    var hit = rows.filter(function (r) { return year >= r.from && (!r.to || year < r.to); })[0];
-    if (hit) return { kmpl: hit.kmpl, exact: true };
-    var old = rows.slice().sort(function (a, b) { return a.from - b.from; })[0];
-    return { kmpl: old.kmpl, exact: false };
+    var hit = rows.filter(function (r) { return year >= r.from && (!r.to || year < r.to); })[0] ||
+      rows.slice().sort(function (a, b) { return a.from - b.from; })[0];
+    return {
+      kmpl: hit.kmpl, range: hit.range, kwh: hit.kwh, ev: hit.fuel === "ev",
+      exact: year >= hit.from
+    };
   }
 
   function currentKind() {
@@ -1531,6 +1595,19 @@ if (typeof module !== "undefined") {
     var tip = "Your own figure is the one that counts: kilometres since the last full tank divided by the litres it took.";
     if (v.make === "__other") {
       return "Put your " + what + "'s own mileage in the box. " + tip;
+    }
+    if (kind === "car" && state.fuel === "ev") {
+      var evTip = "Range is the claimed figure on a full battery. Stops are planned on 75% of it and charging is priced at about \u20B9" + EV.rate + " a unit.";
+      if (v.make === "__other") return "Put your car's own real range in the box, in km. " + evTip;
+      if (!v.make) return "Pick your electric car and the box fills with the range the company claims. " + evTip;
+      if (!v.model || !v.year) return "Now the model and the year.";
+      var evc = vehClaim(kind, v.make, v.model, +v.year);
+      var evName = "<b>" + esc(v.make + " " + v.model + " " + v.year) + "</b>";
+      if (!evc) return evTip;
+      if (v.own && v.range) {
+        return evName + " is planned on your own " + v.range + " km. " + "The company claims " + evc.range + " km on its " + evc.kwh + " kWh battery. " + evTip;
+      }
+      return evName + ": " + evc.range + " km on a " + evc.kwh + " kWh battery, the company's claimed range. " + evTip;
     }
     if (!v.make) {
       return "Pick your " + what + " and the box fills with the mileage the company claims. Change it to what your " +
@@ -1561,6 +1638,18 @@ if (typeof module !== "undefined") {
     var v = vehPick();
     el.vehTitle.textContent = kind === "car" ? "Your car" : "Your bike or scooter";
 
+    el.vehFuel.hidden = kind !== "car";
+    if (kind === "car") {
+      Array.prototype.forEach.call(el.vehFuel.querySelectorAll("button"), function (btn) {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-fuel") === state.fuel));
+      });
+    }
+    var ev = kind === "car" && state.fuel === "ev";
+    el.vehKmplLabel.textContent = ev ? "Range" : "Your mileage";
+    el.vehUnit.textContent = ev ? "km" : "km/l";
+    el.vehKmpl.setAttribute("min", ev ? "60" : "5");
+    el.vehKmpl.setAttribute("max", ev ? "1200" : "150");
+
     var makes = vehMakes(kind);
     el.vehMake.innerHTML = '<option value="">Pick a company</option>' +
       makes.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + "</option>"; }).join("") +
@@ -1579,8 +1668,8 @@ if (typeof module !== "undefined") {
     el.vehYear.value = years.indexOf(+v.year) > -1 ? String(v.year) : "";
     el.vehYear.disabled = !years.length;
 
-    el.vehKmpl.value = v.kmpl ? v.kmpl : "";
-    el.vehKmpl.placeholder = kind === "bike" ? "45" : "15";
+    el.vehKmpl.value = ev ? (v.range ? v.range : "") : (v.kmpl ? v.kmpl : "");
+    el.vehKmpl.placeholder = ev ? "400" : (kind === "bike" ? "45" : "15");
     paintRiders(kind);
     el.vehNote.innerHTML = vehNoteHtml(kind, v);
   }
@@ -1605,7 +1694,10 @@ if (typeof module !== "undefined") {
     if (!kind || !v) return;
     var known = v.make && v.make !== "__other" && v.model;
     var claim = known && v.year ? vehClaim(kind, v.make, v.model, +v.year) : null;
-    v.kmpl = claim ? claim.kmpl : null;
+    v.kmpl = claim && !claim.ev ? claim.kmpl : null;
+    v.range = claim && claim.ev ? claim.range : null;
+    v.kwh = claim && claim.ev ? claim.kwh : null;
+    v.fuel = kind === "bike" ? "petrol" : state.fuel;
     v.own = false;
     v.label = known ? v.make + " " + v.model + (v.year ? " " + v.year : "") : (v.make === "__other" ? "your own figure" : "");
     paintVehicle();
@@ -1640,6 +1732,16 @@ if (typeof module !== "undefined") {
       v.year = el.vehYear.value;
       applyClaim();
     });
+    el.vehFuel.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-fuel]");
+      if (!btn) return;
+      var next = btn.getAttribute("data-fuel");
+      if (next === state.fuel) return;
+      state.fuel = next;
+      state.vehicles.car = { make: "", model: "", year: "", kmpl: null, range: null, kwh: null, fuel: next, own: false, label: "" };
+      paintVehicle();
+      update();
+    });
     el.vehRiders.addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-riders]");
       if (!btn || btn.disabled) return;
@@ -1652,7 +1754,12 @@ if (typeof module !== "undefined") {
       var v = vehPick();
       if (!v) return;
       var n = parseFloat(el.vehKmpl.value);
-      v.kmpl = isFinite(n) && n > 0 ? Math.min(150, Math.max(5, n)) : null;
+      var ev = currentKind() === "car" && state.fuel === "ev";
+      if (ev) {
+        v.range = isFinite(n) && n > 0 ? Math.min(1200, Math.max(60, n)) : null;
+      } else {
+        v.kmpl = isFinite(n) && n > 0 ? Math.min(150, Math.max(5, n)) : null;
+      }
       v.own = true;
       if (v.make && v.make !== "__other" && v.model) v.label = v.make + " " + v.model + (v.year ? " " + v.year : "");
       el.vehNote.innerHTML = vehNoteHtml(currentKind(), v);
@@ -1800,7 +1907,11 @@ if (typeof module !== "undefined") {
       var thin = st.dest.coverage === "thin"
         ? '<p class="coverage-note">Lighter detail: brief area notes for ' + st.dest.name + ". Check them before you book.</p>"
         : "";
-      return '<div class="stay-dest"><p class="food-place">' + st.dest.name + '</p><p class="stay-sum">' + sum + "</p>" + thin + areas + "</div>";
+      var charge = plan.ev
+        ? '<p class="stay-charge"><b>Charging around ' + st.dest.name + '.</b> Look for Tata Power EZ Charge, Statiq, ChargeZone or Jio-bp pulse near whichever area you stay in. ' +
+          '<a href="' + chargeUrl(st.dest) + '" target="_blank" rel="noopener">See chargers on the live map</a>. Station lists change, so check the map before you go.</p>'
+        : "";
+      return '<div class="stay-dest"><p class="food-place">' + st.dest.name + '</p><p class="stay-sum">' + sum + "</p>" + thin + charge + areas + "</div>";
     }).join("");
   }
 
@@ -1820,7 +1931,9 @@ if (typeof module !== "undefined") {
     var kmpl = legs[0] && legs[0].kmpl ? Math.round(legs[0].kmpl * 10) / 10 : null;
     var bikeUnits = plan.mode.key === "bike" ? Math.ceil(plan.people / (plan.riders === 2 ? 2 : 1)) : 1;
     var twoUp = plan.mode.key === "bike" && plan.riders === 2;
-    var fuelLabel = "Fuel, " + kmAll.toLocaleString("en-IN") + " km" + (kmpl ? " at " + kmpl + " km/l" : "") +
+    var evTrip = plan.ev;
+    var fuelLabel = (evTrip ? "Charging, " : "Fuel, ") + kmAll.toLocaleString("en-IN") + " km" +
+      (kmpl ? " at " + kmpl + (evTrip ? " km/kWh" : " km/l") : "") +
       (bikeUnits > 1 ? ", " + bikeUnits + " bikes" : "") + (twoUp ? ", two up" : "");
 
     var segments = (motor ? [
@@ -1858,13 +1971,20 @@ if (typeof module !== "undefined") {
     function legStrip(leg, label) {
       if (!leg) return "";
       var sub = "";
-      if (leg.mode === "car" || leg.mode === "bike") {
+      if (leg.ev) {
+        sub = '<p class="leg-sub">Charging ' + inr(leg.fuel) + " \u00B7 " + Math.round(leg.kwh) + " kWh at \u20B9" + EV.rate + " a unit" +
+          " \u00B7 " + (leg.stops > 0
+            ? leg.stops + " charging " + (leg.stops === 1 ? "stop" : "stops") + ", about every " + Math.round(leg.km / (leg.stops + 1)) + " km"
+            : "no charging stop needed on this leg") +
+          ' \u00B7 <a href="' + chargeUrl({ name: leg.to, lat: leg.toLat, lon: leg.toLon }) + '" target="_blank" rel="noopener">chargers on the way</a>' +
+          ' \u00B7 <a href="' + mapsUrl(leg) + '" target="_blank" rel="noopener">route</a></p>';
+      } else if (leg.mode === "car" || leg.mode === "bike") {
         sub = '<p class="leg-sub">Fuel ' + inr(leg.fuel) +
           (leg.tolls ? " + tolls " + inr(leg.tolls) : "") +
           " \u00B7 " + (Math.round(leg.kmpl * 10) / 10) + " km/l" +
           (leg.twoUp ? " two up" : (leg.kmplOwn ? " (your figure)" : " claimed")) +
           (leg.units > 1 ? " \u00B7 " + leg.units + " bikes" : "") +
-          " \u00B7 petrol at \u20B9" + Math.round(leg.fuelPrice) + " a litre" +
+          " \u00B7 " + (leg.fuelType === "diesel" ? "diesel" : "petrol") + " at \u20B9" + Math.round(leg.fuelPrice) + " a litre" +
           ' \u00B7 <a href="' + mapsUrl(leg) + '" target="_blank" rel="noopener">see the route</a></p>';
       } else if (leg.mode === "train") {
         sub = '<p class="leg-sub">Sleeper, railway fare table \u00B7 3AC ' + inr(leg.ac) + " each</p>";
@@ -1976,7 +2096,7 @@ if (typeof module !== "undefined") {
         "</aside>" +
       "</div>" +
       '<section class="panel panel-fine"><p class="panel-label">Small print</p>' +
-        '<p class="fine">Fares are planning estimates, not live prices. Train: the Indian Railways Mail/Express fare table in force from 26 December 2025, sleeper class, plus the reservation fee, the superfast charge, and 5% GST on AC, rounded up to \u20B95. Car and bike: the real driving distance between the two places, petrol at the state rate on ' + FUEL_DATE + ", the mileage for the vehicle you picked (the maker's claim until you put your own figure in), and for a car national highway tolls at \u20B91.05 a km. Two-wheelers pay no tolls. On a bike you say whether it is one each or two on one, and a pillion adds 12% to the fuel, so a group of three two-up is costed as two bikes. Bike: the mapped drive time plus 80% and half an hour of stops, because a two-wheeler runs slower than a car and stops more. Bus: \u20B91.4 to \u20B92.9 a km, the range KSRTC and private sleepers charge out of " + ORIGIN.name + ". Flight: typical economy three weeks out. Rail distance is taken from the road distance, so a rail route that wanders costs a little more. Nothing here is booked or held, and every place, dish and price is hand written, not scraped from a live feed. Places marked lighter detail carry fewer entries than the twelve main cities.</p>" +
+        '<p class="fine">Fares are planning estimates, not live prices. Train: the Indian Railways Mail/Express fare table in force from 26 December 2025, sleeper class, plus the reservation fee, the superfast charge, and 5% GST on AC, rounded up to \u20B95. Car and bike: the real driving distance between the two places, petrol at the state rate on ' + FUEL_DATE + ", the mileage for the vehicle you picked (the maker's claim until you put your own figure in), and for a car national highway tolls at \u20B91.05 a km. Two-wheelers pay no tolls. On a bike you say whether it is one each or two on one, and a pillion adds 12% to the fuel, so a group of three two-up is costed as two bikes. Bike: the mapped drive time plus 80% and half an hour of stops, because a two-wheeler runs slower than a car and stops more. Diesel is the same table's diesel rate for those states, and an electric car is priced at about \u20B9' + EV.rate + ' a unit of public fast charging on 75% of the range the maker claims, with charging stops planned on that. Bus: \u20B91.4 to \u20B92.9 a km, the range KSRTC and private sleepers charge out of " + ORIGIN.name + ". Flight: typical economy three weeks out. Rail distance is taken from the road distance, so a rail route that wanders costs a little more. Nothing here is booked or held, and every place, dish and price is hand written, not scraped from a live feed. Places marked lighter detail carry fewer entries than the twelve main cities.</p>" +
         '<button class="reset" type="button" id="resetBtn">Start over</button></section>';
 
     $("#resetBtn").addEventListener("click", reset);

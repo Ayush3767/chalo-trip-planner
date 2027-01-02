@@ -4618,4 +4618,58 @@ const VEHICLES = {
   ]
 };
 
-if (typeof module !== "undefined") module.exports = { ORIGIN, DESTINATIONS, STAYS, FUEL, ROAD_IDS, ROAD_KM, ROAD_MIN, ROAD_VIA, VEHICLES };
+
+/* Diesel, on the same day and from the same price table as the petrol map above.
+   Ladakh and Lakshadweep are not quoted separately; they follow Jammu and Kashmir
+   and Kerala, as the petrol map does. */
+const DIESEL = {
+  "Karnataka": 99.54, "Goa": 96.01, "Rajasthan": 97.46, "Uttar Pradesh": 95.14,
+  "Uttarakhand": 97.32, "Kerala": 103.15, "Puducherry": 93.67, "West Bengal": 101.13,
+  "Punjab": 95.47, "Himachal Pradesh": 101.90, "Jammu and Kashmir": 94.96, "Ladakh": 94.96,
+  "Sikkim": 97.75, "Meghalaya": 93.70, "Odisha": 102.02, "Assam": 98.08, "Bihar": 101.07,
+  "Madhya Pradesh": 100.86, "Maharashtra": 98.48, "Gujarat": 97.92,
+  "Dadra and Nagar Haveli and Daman and Diu": 95.63, "Delhi": 95.20, "Haryana": 95.96,
+  "Jharkhand": 100.99, "Telangana": 105.22, "Andhra Pradesh": 104.52, "Tamil Nadu": 100.66,
+  "Andaman and Nicobar": 84.56, "Arunachal Pradesh": 89.11, "Chandigarh": 89.47,
+  "Chhattisgarh": 103.01, "Manipur": 92.78, "Mizoram": 95.69, "Nagaland": 95.21,
+  "Tripura": 85.77, "Lakshadweep": 103.15
+};
+
+/* Diesel and electric versions of the cars above, same rule: the maker's claim,
+   best variant. Electric rows carry the battery size in kWh and the claimed
+   range, so the charge maths is range per unit rather than a litre. */
+const VEHICLES_MORE = {
+  car: [
+    { make: "Hyundai", model: "Creta", fuel: "diesel", from: 2024, kmpl: 21.8 },
+    { make: "Kia", model: "Seltos", fuel: "diesel", from: 2024, kmpl: 19.4 },
+    { make: "Kia", model: "Sonet", fuel: "diesel", from: 2024, kmpl: 24.1 },
+    { make: "Kia", model: "Syros", fuel: "diesel", from: 2025, kmpl: 20.8 },
+    { make: "Kia", model: "Carens Clavis", fuel: "diesel", from: 2025, kmpl: 19.5 },
+    { make: "Hyundai", model: "Venue", fuel: "diesel", from: 2022, kmpl: 21.0 },
+    { make: "Hyundai", model: "Alcazar", fuel: "diesel", from: 2021, kmpl: 20.4 },
+    { make: "Tata", model: "Nexon", fuel: "diesel", from: 2023, kmpl: 24.1 },
+    { make: "Tata", model: "Harrier", fuel: "diesel", from: 2023, kmpl: 16.8 },
+    { make: "Tata", model: "Safari", fuel: "diesel", from: 2023, kmpl: 16.3 },
+    { make: "Mahindra", model: "XUV 3XO", fuel: "diesel", from: 2024, kmpl: 21.2 },
+    { make: "Mahindra", model: "Scorpio-N", fuel: "diesel", from: 2022, kmpl: 15.9 },
+    { make: "Mahindra", model: "Thar Roxx", fuel: "diesel", from: 2024, kmpl: 15.2 },
+    { make: "Mahindra", model: "Bolero", fuel: "diesel", from: 2020, kmpl: 16.0 },
+    { make: "Mahindra", model: "Bolero Neo", fuel: "diesel", from: 2021, kmpl: 17.3 },
+    { make: "Tata", model: "Tiago EV", fuel: "ev", from: 2023, kwh: 24, range: 315 },
+    { make: "Tata", model: "Punch EV", fuel: "ev", from: 2024, kwh: 35, range: 421 },
+    { make: "Tata", model: "Nexon EV", fuel: "ev", from: 2023, kwh: 45, range: 489 },
+    { make: "Tata", model: "Curvv EV", fuel: "ev", from: 2024, kwh: 55, range: 502 },
+    { make: "MG", model: "Comet EV", fuel: "ev", from: 2023, kwh: 17.3, range: 230 },
+    { make: "MG", model: "Windsor EV", fuel: "ev", from: 2024, kwh: 52.9, range: 450 },
+    { make: "MG", model: "ZS EV", fuel: "ev", from: 2022, kwh: 50.3, range: 461 },
+    { make: "Hyundai", model: "Creta Electric", fuel: "ev", from: 2025, kwh: 51.4, range: 510 },
+    { make: "Maruti Suzuki", model: "e Vitara", fuel: "ev", from: 2026, kwh: 61, range: 543 },
+    { make: "Mahindra", model: "BE 6", fuel: "ev", from: 2025, kwh: 79, range: 683 },
+    { make: "Mahindra", model: "XEV 9e", fuel: "ev", from: 2025, kwh: 79, range: 656 },
+    { make: "BYD", model: "Atto 3", fuel: "ev", from: 2023, kwh: 60.48, range: 521 }
+  ]
+};
+
+VEHICLES.car = VEHICLES.car.concat(VEHICLES_MORE.car);
+
+if (typeof module !== "undefined") module.exports = { ORIGIN, DESTINATIONS, STAYS, FUEL, DIESEL, ROAD_IDS, ROAD_KM, ROAD_MIN, ROAD_VIA, VEHICLES };
