@@ -4780,7 +4780,26 @@ const VEHICLES_CARS_MORE = [
   { make: "Land Rover", model: "Range Rover Evoque", from: 2021, kmpl: 12.8 }
 ];
 
+/* Electric two-wheelers, on the same rule as the electric cars: the maker's
+   claimed range (IDC) and the battery it comes from. Range, not km/l. */
+const VEHICLES_BIKES_EV = [
+  { make: "Ather", model: "450S", fuel: "ev", kind: "Scooter", from: 2023, kwh: 2.9, range: 122 },
+  { make: "Ather", model: "450X", fuel: "ev", kind: "Scooter", from: 2023, kwh: 2.9, range: 126 },
+  { make: "Ather", model: "Rizta S", fuel: "ev", kind: "Scooter", from: 2024, kwh: 2.9, range: 123 },
+  { make: "Ola Electric", model: "S1 Pro+ 4 kWh", fuel: "ev", kind: "Scooter", from: 2024, kwh: 4, range: 242 },
+  { make: "Ola Electric", model: "S1 Pro+ 5.2 kWh", fuel: "ev", kind: "Scooter", from: 2025, kwh: 5.2, range: 320 },
+  { make: "Bajaj", model: "Chetak 3 kWh", fuel: "ev", kind: "Scooter", from: 2024, kwh: 3, range: 127 },
+  { make: "Bajaj", model: "Chetak 3.5 kWh", fuel: "ev", kind: "Scooter", from: 2024, kwh: 3.5, range: 153 },
+  { make: "TVS", model: "iQube 2.3 kWh", fuel: "ev", kind: "Scooter", from: 2023, kwh: 2.3, range: 114 },
+  { make: "TVS", model: "iQube 3.5 kWh", fuel: "ev", kind: "Scooter", from: 2023, kwh: 3.5, range: 145 },
+  { make: "TVS", model: "iQube ST 5.3 kWh", fuel: "ev", kind: "Scooter", from: 2024, kwh: 5.3, range: 212 },
+  { make: "Hero", model: "VIDA V2 Pro", fuel: "ev", kind: "Scooter", from: 2024, kwh: 3.9, range: 165 },
+  { make: "Hero", model: "VIDA VX2 Plus", fuel: "ev", kind: "Scooter", from: 2025, kwh: 4.4, range: 187 },
+  { make: "Suzuki", model: "e-Access", fuel: "ev", kind: "Scooter", from: 2025, kwh: 3.072, range: 95 }
+];
+
 VEHICLES.bike = VEHICLES.bike.concat(VEHICLES_BIKES_MORE);
+VEHICLES.bike = VEHICLES.bike.concat(VEHICLES_BIKES_EV);
 VEHICLES.car = VEHICLES.car.concat(VEHICLES_CARS_MORE);
 
 if (typeof module !== "undefined") module.exports = { ORIGIN, DESTINATIONS, STAYS, FUEL, DIESEL, ROAD_IDS, ROAD_KM, ROAD_MIN, ROAD_VIA, VEHICLES };

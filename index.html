@@ -827,7 +827,7 @@ function railFare(km, cls) {
 /* the mileage that applies: the picked vehicle's claim, else a typical figure */
 function vehicleFor(modeKey, vehicles) {
   const v = (vehicles && vehicles[modeKey]) || null;
-  const fuel = modeKey === "bike" ? "petrol" : ((v && v.fuel) || "petrol");
+  const fuel = (v && v.fuel) || "petrol";
   if (fuel === "ev") {
     const range = v && v.range > 0 ? v.range : 400;
     const kwh = v && v.kwh > 0 ? v.kwh : 40;
@@ -1547,8 +1547,7 @@ if (typeof module !== "undefined") {
 
   /* the rows that apply to the fuel picked: a diesel car is not on the petrol list */
   function vehPool(kind) {
-    var fuel = kind === "bike" ? "petrol" : state.fuel;
-    return vehRows(kind).filter(function (r) { return (r.fuel || "petrol") === fuel; });
+    return vehRows(kind).filter(function (r) { return (r.fuel || "petrol") === state.fuel; });
   }
 
   function vehMakes(kind) {
@@ -1604,18 +1603,19 @@ if (typeof module !== "undefined") {
     if (!kind) return false;
     var v = state.vehicles[kind];
     if (!v) return true;
-    var ev = kind === "car" && state.fuel === "ev";
+    var ev = state.fuel === "ev";
     var has = ev ? v.range > 0 : v.kmpl > 0;
     return !(has && v.own);
   }
 
   function vehKindLabel(kind) {
-    return kind === "car" ? (state.fuel === "ev" ? "electric car" : "car") : "bike";
+    if (state.fuel === "ev") return kind === "car" ? "electric car" : "electric two-wheeler";
+    return kind === "car" ? "car" : "bike";
   }
 
   function vehStrictNote(kind) {
     var v = state.vehicles[kind] || null;
-    var ev = kind === "car" && state.fuel === "ev";
+    var ev = state.fuel === "ev";
     if (!v || !v.make) {
       return "<b>Nothing is priced yet.</b> Pick your " + vehKindLabel(kind) +
         ", then put your own " + (ev ? "range in the box, in km" : "mileage in the box") + ". The trip is priced on your figure, not on a typical one.";
@@ -1637,14 +1637,14 @@ if (typeof module !== "undefined") {
     var what = kind === "car" ? "car" : "bike";
     var tip = "Your own figure is the one that counts: kilometres since the last full tank divided by the litres it took.";
     if (v.make === "__other") {
-      var evOther = kind === "car" && state.fuel === "ev";
+      var evOther = state.fuel === "ev";
       var has = evOther ? v.range > 0 : v.kmpl > 0;
       if (!has) return vehStrictNote(kind);
       return evOther
         ? "Priced on your own " + v.range + " km of range, with stops on 75% of it. Change the box and it reprices."
         : "Priced on your own " + v.kmpl + " km/l. Change the box and it reprices.";
     }
-    if (kind === "car" && state.fuel === "ev") {
+    if (state.fuel === "ev") {
       var evTip = "Range is the claimed figure on a full battery. Stops are planned on 75% of it and charging is priced at about \u20B9" + EV.rate + " a unit.";
       if (v.make === "__other") return "Put your car's own real range in the box, in km. " + evTip;
       if (!v.make) return "Pick your electric car and the box fills with the range the company claims. " + evTip;
@@ -1687,13 +1687,13 @@ if (typeof module !== "undefined") {
     var v = vehPick();
     el.vehTitle.textContent = kind === "car" ? "Your car" : "Your bike or scooter";
 
-    el.vehFuel.hidden = kind !== "car";
-    if (kind === "car") {
+    el.vehFuel.hidden = false;
+    {
       Array.prototype.forEach.call(el.vehFuel.querySelectorAll("button"), function (btn) {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-fuel") === state.fuel));
       });
     }
-    var ev = kind === "car" && state.fuel === "ev";
+    var ev = state.fuel === "ev";
     el.vehKmplLabel.textContent = ev ? "Range" : "Your mileage";
     el.vehUnit.textContent = ev ? "km" : "km/l";
     el.vehKmpl.setAttribute("min", ev ? "60" : "5");
@@ -1746,7 +1746,7 @@ if (typeof module !== "undefined") {
     v.kmpl = claim && !claim.ev ? claim.kmpl : null;
     v.range = claim && claim.ev ? claim.range : null;
     v.kwh = claim && claim.ev ? claim.kwh : null;
-    v.fuel = kind === "bike" ? "petrol" : state.fuel;
+    v.fuel = state.fuel;
     v.own = false;
     v.label = known ? v.make + " " + v.model + (v.year ? " " + v.year : "") : (v.make === "__other" ? "your own figure" : "");
     paintVehicle();
@@ -1787,7 +1787,7 @@ if (typeof module !== "undefined") {
       var next = btn.getAttribute("data-fuel");
       if (next === state.fuel) return;
       state.fuel = next;
-      state.vehicles.car = { make: "", model: "", year: "", kmpl: null, range: null, kwh: null, fuel: next, own: false, label: "" };
+      state.vehicles[currentKind()] = { make: "", model: "", year: "", kmpl: null, range: null, kwh: null, fuel: next, own: false, label: "" };
       paintVehicle();
       update();
     });
@@ -1811,7 +1811,7 @@ if (typeof module !== "undefined") {
       var v = vehPick();
       if (!v) return;
       var n = parseFloat(el.vehKmpl.value);
-      var ev = currentKind() === "car" && state.fuel === "ev";
+      var ev = state.fuel === "ev";
       if (ev) {
         v.range = isFinite(n) && n > 0 ? Math.min(1200, Math.max(60, n)) : null;
       } else {
@@ -2261,7 +2261,7 @@ if (typeof module !== "undefined") {
       return;
     }
     if (vehMissing()) {
-      warn(currentKind() === "car" && state.fuel === "ev" ? "Type your car's range first." : "Type your own mileage first.");
+      warn(state.fuel === "ev" ? "Type your range first." : "Type your own mileage first.");
       el.vehKmpl.focus();
       return;
     }
