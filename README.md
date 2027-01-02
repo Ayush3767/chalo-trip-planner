@@ -8,7 +8,7 @@ Pick up to three places, how you are getting there, how many of you and how long
 
 ## What it does
 
-- 12 destinations, 95 places and 60 dishes, written by hand
+- 150 destinations, 896 places and 588 dishes, covering every state and union territory
 - Bus, train, flight or car, priced return from Bengaluru
 - Train fares from the Indian Railways fare table, car from fuel at the state rate plus tolls, both shown with the route and the sum behind them
 - Flight is disabled for towns with no airport, and says which airport is nearest
@@ -40,7 +40,7 @@ Train and car are calculated from published fares and real distances. Bus and fl
 
 ## Run it
 
-Open `index.html` in a browser. There is no build step, no server, no API key and no tracking.
+Open `index.html` in a browser, keeping `data.js` beside it. There is no build step, no server, no API key and no tracking.
 
 ```
 python3 -m http.server 8000   # or just double click the file
@@ -48,6 +48,6 @@ python3 -m http.server 8000   # or just double click the file
 
 ## Built with
 
-Vanilla HTML, CSS and JavaScript in one file. Fraunces, Instrument Sans and JetBrains Mono are embedded as woff2, so the page works offline.
+Vanilla HTML, CSS and JavaScript, with the destination data in `data.js` and the page and fares in `index.html`. Fraunces, Instrument Sans and JetBrains Mono are embedded as woff2, so the page works offline.
 
 `?d=hampi,goa&m=bus&p=2&n=5&s=shoestring` preloads a plan.
