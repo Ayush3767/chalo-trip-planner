@@ -10,6 +10,7 @@ Pick up to three places, how you are getting there, how many of you and how long
 
 - 12 destinations, 95 places and 60 dishes, written by hand
 - Bus, train, flight or car, priced return from Bengaluru
+- Train fares from the Indian Railways fare table, car from fuel at the state rate plus tolls, both shown with the route and the sum behind them
 - Flight is disabled for towns with no airport, and says which airport is nearest
 - A real budget engine: road distance from coordinates, per person or per vehicle for car, stay and food rates by city tier and travel style, a 7% buffer
 - Where to stay: named areas with price bands, opened from the beds line
@@ -19,9 +20,14 @@ Pick up to three places, how you are getting there, how many of you and how long
 ## How the budget works
 
 ```
-distance  = haversine(origin, place) x 1.3 (road factor)
-transport = fare per km x distance x people, return, with a floor per leg
-            car is priced per vehicle, then split across the group
+distance  = mapped driving distance between the two places, in km
+train     = Indian Railways Mail/Express fare table in force from 26 Dec 2025:
+            basic fare for the distance, plus the reservation fee, the superfast
+            charge, and 5% GST on AC classes, rounded up to the next Rs 5
+car       = km / 15 km per litre x petrol at the state rate on 2 Jan 2027,
+            plus national highway tolls at Rs 1.05 a km, split across the group
+bus       = Rs 1.4 to Rs 2.9 a km, the range KSRTC and private sleepers charge
+flight    = Rs 1,700 base plus Rs 2.4 to Rs 3.8 a km, economy three weeks out
 stay      = nights x city tier x style rate x beds or rooms
             shoestring: a dorm bed each. balanced and comfy: rooms for two
 food      = days x city tier x style rate x people
@@ -30,7 +36,7 @@ entries   = ticket prices of the places in the plan x people
 buffer    = 7% of the lot
 ```
 
-Prices are 2026 ballparks, not live fares. Distances are estimates. Nothing is booked or held.
+Train and car are calculated from published fares and real distances. Bus and flight are estimates from real fare ranges. None of them are live prices, and nothing is booked or held. Rail distance is taken from the road distance.
 
 ## Run it
 
