@@ -1541,8 +1541,9 @@ if (typeof module !== "undefined") {
     var claim = vehClaim(kind, v.make, v.model, +v.year);
     if (!claim) return "";
     var name = "<b>" + esc(v.make + " " + v.model + " " + v.year) + "</b>";
+    var base = v.own && v.kmpl ? v.kmpl : claim.kmpl;
     var pillion = kind === "bike" && state.riders === 2
-      ? " Two of you on it, so the fuel is worked out at " + (Math.round(claim.kmpl * BIKE.pillion * 10) / 10) + " km/l, about 12% worse."
+      ? " Two of you on it, so the fuel is worked out at " + (Math.round(base * BIKE.pillion * 10) / 10) + " km/l, about 12% worse."
       : "";
     if (v.own && v.kmpl) {
       return name + " is priced at your own " + v.kmpl + " km/l. The company claims " + claim.kmpl + " for it." + pillion;
